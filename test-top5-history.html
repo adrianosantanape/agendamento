@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Top 5 e Histórico</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Top 5 Pacientes e Histórico</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Criar Dados de Teste</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-varied-data" class="btn btn-primary w-100 mb-2">
+              Criar Dados Variados
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>2. Verificar Contabilização</h5>
+          </div>
+          <div class="card-body">
+            <button id="check-patient-stats" class="btn btn-info w-100 mb-2">
+              Verificar Estatísticas
+            </button>
+            <div id="stats-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>3. Top 5 Pacientes</h5>
+          </div>
+          <div class="card-body">
+            <button id="show-top5" class="btn btn-success w-100 mb-2">
+              Mostrar Top 5
+            </button>
+            <div id="top5-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>4. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <small class="text-muted">Veja o Top 5 na lateral esquerda</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Dados Detalhados</h5>
+          </div>
+          <div class="card-body">
+            <div id="detailed-data"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Criar dados variados para teste
+    document.getElementById('create-varied-data').addEventListener('click', function() {
+      try {
+        // Limpar dados existentes
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Criar pacientes com diferentes quantidades de agendamentos
+        const patients = [
+          {
+            id: 'patient_1_' + Date.now(),
+            name: 'João Silva (Frequente)',
+            email: 'joao.frequente@email.com',
+            phone: '(11) 99999-1111',
+            address: 'Rua A, 123',
+            observations: 'Paciente muito frequente - 8 agendamentos',
+            createdAt: new Date(Date.now() - 30*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_2_' + Date.now(),
+            name: 'Maria Santos (Regular)',
+            email: 'maria.regular@email.com',
+            phone: '(21) 98888-2222',
+            address: 'Rua B, 456',
+            observations: 'Paciente regular - 5 agendamentos',
+            createdAt: new Date(Date.now() - 25*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_3_' + Date.now(),
+            name: 'Pedro Costa (Moderado)',
+            email: 'pedro.moderado@email.com',
+            phone: '(31) 97777-3333',
+            address: 'Rua C, 789',
+            observations: 'Paciente moderado - 3 agendamentos',
+            createdAt: new Date(Date.now() - 20*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_4_' + Date.now(),
+            name: 'Ana Oliveira (Ocasional)',
+            email: 'ana.ocasional@email.com',
+            phone: '(41) 96666-4444',
+            address: 'Rua D, 101',
+            observations: 'Paciente ocasional - 2 agendamentos',
+            createdAt: new Date(Date.now() - 15*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_5_' + Date.now(),
+            name: 'Carlos Pereira (Novo)',
+            email: 'carlos.novo@email.com',
+            phone: '(51) 95555-5555',
+            address: 'Rua E, 202',
+            observations: 'Paciente novo - 1 agendamento',
+            createdAt: new Date(Date.now() - 10*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_6_' + Date.now(),
+            name: 'Lucia Fernandes (VIP)',
+            email: 'lucia.vip@email.com',
+            phone: '(61) 94444-6666',
+            address: 'Rua F, 303',
+            observations: 'Paciente VIP - 6 agendamentos',
+            createdAt: new Date(Date.now() - 35*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+        ];
+        
+        // Criar slots
+        const slots = [];
+        const today = new Date();
+        
+        for (let day = 1; day <= 10; day++) {
+          const date = new Date(today);
+          date.setDate(date.getDate() + day);
+          const dateStr = date.toISOString().split('T')[0];
+          
+          for (let hour = 8; hour <= 17; hour++) {
+            if (hour === 12 || hour === 13) continue;
+            
+            slots.push({
+              id: `slot_${day}_${hour}_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+              date: dateStr,
+              time: `${hour.toString().padStart(2, '0')}:00`,
+              label: `Horário ${hour}h`,
+              service: hour % 2 === 0 ? 'consulta' : 'exame',
+              isBooked: false,
+              createdAt: new Date().toISOString()
+            });
+          }
+        }
+        
+        // Criar agendamentos com quantidades diferentes por paciente
+        const appointments = [];
+        const appointmentCounts = [8, 5, 3, 2, 1, 6]; // Quantidades por paciente
+        
+        let slotIndex = 0;
+        
+        patients.forEach((patient, patientIndex) => {
+          const numAppointments = appointmentCounts[patientIndex];
+          
+          for (let i = 0; i < numAppointments; i++) {
+            if (slotIndex >= slots.length) break;
+            
+            const slot = slots[slotIndex];
+            slot.isBooked = true;
+            
+            const appointment = {
+              id: `appointment_${patientIndex}_${i}_${Date.now()}`,
+              code: generateCode(),
+              clientName: patient.name,
+              clientEmail: patient.email,
+              clientPhone: patient.phone,
+              service: slot.service,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              date: slot.date,
+              time: slot.time,
+              notes: i % 3 === 0 ? `Consulta ${i + 1} - ${patient.name}` : '',
+              status: getRandomStatus(i),
+              createdAt: new Date(Date.now() - ((patientIndex * 10 + i) * 24 * 60 * 60 * 1000)).toISOString()
+            };
+            
+            // Simular reagendamentos (30% dos agendamentos)
+            if (i % 3 === 0 && appointment.status !== 'cancelled') {
+              appointment.updatedAt = new Date(Date.now() - ((patientIndex * 10 + i) * 12 * 60 * 60 * 1000)).toISOString();
+            }
+            
+            appointments.push(appointment);
+            slotIndex++;
+          }
+        });
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Dados criados!</strong><br>
+            ${patients.length} pacientes<br>
+            ${appointments.length} agendamentos<br>
+            ${slots.length} slots<br>
+            <hr>
+            <small>
+              <strong>Distribuição:</strong><br>
+              João: 8 agendamentos<br>
+              Lucia: 6 agendamentos<br>
+              Maria: 5 agendamentos<br>
+              Pedro: 3 agendamentos<br>
+              Ana: 2 agendamentos<br>
+              Carlos: 1 agendamento
+            </small>
+          </div>
+        `;
+        
+        updateDetailedData();
+        console.log("✅ Dados variados criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+        console.error("Erro ao criar dados:", error);
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Verificar estatísticas
+    document.getElementById('check-patient-stats').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        if (appointments.length === 0) {
+          document.getElementById('stats-result').innerHTML = 
+            '<div class="alert alert-warning">Nenhum agendamento. Crie dados primeiro.</div>';
+          return;
+        }
+        
+        // Calcular estatísticas por email
+        const stats = {};
+        
+        appointments.forEach(app => {
+          const email = app.clientEmail.toLowerCase().trim();
+          
+          if (!stats[email]) {
+            const patient = patients.find(p => p.email.toLowerCase().trim() === email);
+            stats[email] = {
+              name: patient ? patient.name : app.clientName,
+              email: email,
+              total: 0,
+              confirmed: 0,
+              cancelled: 0,
+              pending: 0,
+              rescheduled: 0
+            };
+          }
+          
+          stats[email].total++;
+          
+          if (app.status === 'confirmed') stats[email].confirmed++;
+          else if (app.status === 'cancelled') stats[email].cancelled++;
+          else if (app.status === 'pending') stats[email].pending++;
+          
+          if (app.updatedAt && app.updatedAt !== app.createdAt) {
+            stats[email].rescheduled++;
+          }
+        });
+        
+        // Mostrar estatísticas
+        const sortedStats = Object.values(stats).sort((a, b) => b.total - a.total);
+        
+        document.getElementById('stats-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>📊 Estatísticas por Email:</strong>
+          </div>
+          ${sortedStats.map((stat, index) => `
+            <div class="card mb-2">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>${index + 1}. ${stat.name}</strong><br>
+                    <small class="text-muted">${stat.email}</small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-primary">${stat.total} total</span><br>
+                    <small>
+                      <span class="text-success">✓${stat.confirmed}</span>
+                      <span class="text-warning ms-1">🔄${stat.rescheduled}</span>
+                      <span class="text-danger ms-1">✗${stat.cancelled}</span>
+                    </small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+        
+        console.log("📊 Estatísticas verificadas:", sortedStats);
+        
+      } catch (error) {
+        document.getElementById('stats-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Mostrar Top 5
+    document.getElementById('show-top5').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        // Calcular Top 5
+        const patientStats = {};
+        
+        appointments.forEach(appointment => {
+          const email = appointment.clientEmail.toLowerCase().trim();
+          
+          if (!patientStats[email]) {
+            const patient = patients.find(p => p.email.toLowerCase().trim() === email);
+            patientStats[email] = {
+              email: email,
+              name: patient ? patient.name : appointment.clientName,
+              total: 0,
+              confirmed: 0,
+              cancelled: 0,
+              rescheduled: 0
+            };
+          }
+          
+          patientStats[email].total++;
+          
+          if (appointment.status === 'confirmed') {
+            patientStats[email].confirmed++;
+          } else if (appointment.status === 'cancelled') {
+            patientStats[email].cancelled++;
+          }
+          
+          if (appointment.updatedAt && appointment.updatedAt !== appointment.createdAt) {
+            patientStats[email].rescheduled++;
+          }
+        });
+        
+        const topPatients = Object.values(patientStats)
+          .filter(patient => patient.total > 0)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5);
+        
+        document.getElementById('top5-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>🏆 Top 5 Pacientes (Mais Agendamentos)</strong>
+          </div>
+          ${topPatients.map((patient, index) => {
+            const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+            const successRate = patient.total > 0 ? Math.round((patient.confirmed / patient.total) * 100) : 0;
+            
+            return `
+              <div class="card mb-2">
+                <div class="card-body py-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="fw-bold text-primary fs-5">${medal}</span>
+                      <div>
+                        <strong>${patient.name}</strong><br>
+                        <small class="text-muted">${patient.email}</small>
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <div class="fw-bold text-primary">${patient.total}</div>
+                      <div class="small">
+                        <span class="text-success" title="Confirmados">✓${patient.confirmed}</span>
+                        <span class="text-warning ms-1" title="Reagendados">🔄${patient.rescheduled}</span>
+                        <span class="text-danger ms-1" title="Cancelados">✗${patient.cancelled}</span>
+                      </div>
+                      <div class="small text-muted">${successRate}% comparecimento</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        
+        console.log("🏆 Top 5 calculado:", topPatients);
+        
+      } catch (error) {
+        document.getElementById('top5-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    function updateDetailedData() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        // Agrupar por email para debug
+        const emailGroups = {};
+        
+        appointments.forEach(app => {
+          const email = app.clientEmail.toLowerCase().trim();
+          if (!emailGroups[email]) {
+            emailGroups[email] = [];
+          }
+          emailGroups[email].push(app);
+        });
+        
+        document.getElementById('detailed-data').innerHTML = `
+          <h6>Agendamentos por Email (para debug)</h6>
+          ${Object.entries(emailGroups).map(([email, apps]) => {
+            const patient = patients.find(p => p.email.toLowerCase().trim() === email);
+            
+            return `
+              <div class="card mb-2">
+                <div class="card-body py-2">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <strong>${patient ? patient.name : 'Nome não encontrado'}</strong><br>
+                      <small class="text-muted">${email}</small>
+                    </div>
+                    <div class="text-end">
+                      <span class="badge bg-primary">${apps.length} agendamentos</span><br>
+                      <small>
+                        Confirmados: ${apps.filter(a => a.status === 'confirmed').length}<br>
+                        Reagendados: ${apps.filter(a => a.updatedAt && a.updatedAt !== a.createdAt).length}<br>
+                        Cancelados: ${apps.filter(a => a.status === 'cancelled').length}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao atualizar dados detalhados:", error);
+      }
+    }
+    
+    function getRandomStatus(index) {
+      const statuses = ['pending', 'confirmed', 'cancelled'];
+      // Mais confirmados que cancelados
+      if (index % 4 === 0) return 'cancelled';
+      if (index % 3 === 0) return 'pending';
+      return 'confirmed';
+    }
+    
+    function generateCode() {
+      const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return code;
+    }
+    
+    // Atualizar dados inicial
+    updateDetailedData();
+    
+    console.log("🧪 Página de teste Top 5 e histórico carregada");
+  </script>
+</body>
+</html>

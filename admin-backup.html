@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo - Agenda Fácil</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="admin">
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">Agenda Fácil</a>
+      <button class="btn btn-outline-secondary" id="admin-logout" hidden>Sair</button>
+    </div>
+  </nav>
+
+  <main class="admin-main" id="admin-content">
+    <section id="admin-login-section" class="admin-login-container">
+      <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-80">
+          <div class="col-xl-6 col-lg-7 col-md-8 col-sm-10">
+            <div class="card admin-login-card shadow-lg border-0">
+              <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                  <div class="admin-login-icon mb-3">
+                    <i class="bi bi-shield-lock"></i>
+                  </div>
+                  <h1 class="h4 fw-semibold mb-2">Painel Administrativo</h1>
+                  <p class="text-muted small mb-0">Entre com suas credenciais de acesso</p>
+                </div>
+                <form id="admin-login-form">
+                  <div class="mb-3">
+                    <label class="form-label fw-medium">
+                      <i class="bi bi-envelope text-muted me-1"></i>
+                      E-mail
+                    </label>
+                    <input type="email" class="form-control form-control-modern" name="email" placeholder="admin@exemplo.com" required>
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label fw-medium">
+                      <i class="bi bi-key text-muted me-1"></i>
+                      Senha
+                    </label>
+                    <input type="password" class="form-control form-control-modern" name="password" placeholder="••••••••" required>
+                  </div>
+                  <button class="btn btn-primary btn-modern w-100 py-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Entrar no Painel
+                  </button>
+                </form>
+                <div class="alert alert-info border-0 bg-info bg-opacity-10 mt-4 mb-0">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle text-info me-2"></i>
+                    <div>
+                      <strong class="small">Credenciais padrão:</strong>
+                      <br>
+                      <code class="small">admin@agendafacil.com / admin123</code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="admin-dashboard-section" class="d-none">
+      <div class="container">
+        <div class="d-flex flex-wrap align-items-center mb-4 gap-3">
+          <div>
+            <p class="text-muted small mb-0">Bem-vindo</p>
+            <h1 class="h4 mb-0" id="admin-name">Administrador</h1>
+          </div>
+          <div class="ms-auto d-flex gap-2">
+            <button class="btn btn-outline-secondary" id="export-btn">Exportar CSV</button>
+            <button class="btn btn-success" id="confirm-all-btn">Confirmar agendados</button>
+          </div>
+        </div>
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <p class="text-muted small text-uppercase mb-1">Resumo</p>
+              <h3 class="h5">Status dos agendamentos</h3>
+              <ul class="list-unstyled mt-3 mb-4" id="admin-summary">
+                <li class="d-flex justify-content-between"><span>Agendados</span> <strong>0</strong></li>
+                <li class="d-flex justify-content-between"><span>Confirmados</span> <strong>0</strong></li>
+                <li class="d-flex justify-content-between"><span>Cancelados</span> <strong>0</strong></li>
+              </ul>
+              
+              <hr class="my-3">
+              
+              <p class="text-muted small text-uppercase mb-2">Top Pacientes</p>
+              <h6 class="small fw-semibold mb-2">Mais Compareceram</h6>
+              <div id="top-patients-list" class="top-patients-list">
+                <div class="text-center text-muted small py-2">
+                  <i class="bi bi-people"></i> Nenhum dado ainda
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Agendamentos</h3>
+                <input type="search" class="form-control form-control-sm w-auto" id="admin-search" placeholder="Filtrar por nome ou serviço">
+              </div>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <h4 class="h6 mb-2">Consultas</h4>
+                  <div class="admin-list" id="admin-appointments-consulta"></div>
+                </div>
+                <div class="col-md-6">
+                  <h4 class="h6 mb-2">Exames</h4>
+                  <div class="admin-list" id="admin-appointments-exame"></div>
+                </div>
+              </div>
+              <p class="text-center text-muted small mt-3" id="admin-empty">Nenhum agendamento cadastrado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-1">
+        <div class="col-lg-12">
+          <div class="card dashboard-card">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Gerenciamento de Pacientes</h3>
+                <button class="btn btn-primary btn-sm" id="add-patient-btn">
+                  <i class="bi bi-plus"></i> Novo Paciente
+                </button>
+              </div>
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <input type="search" class="form-control" id="patient-search" placeholder="Buscar por nome, email ou telefone">
+                </div>
+                <div class="col-md-6">
+                  <span class="badge text-bg-light" id="patient-count-badge">0 pacientes cadastrados</span>
+                </div>
+              </div>
+              <div class="admin-list" id="patient-list"></div>
+              <p class="text-center text-muted small mt-3" id="patient-empty-list">Nenhum paciente cadastrado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4 mt-1">
+        <div class="col-lg-4">
+          <div class="card dashboard-card h-100">
+            <div class="card-body">
+              <p class="text-muted small text-uppercase mb-1">Disponibilidade</p>
+              <h3 class="h5 mb-3">Liberar novos horários</h3>
+              <form id="slot-form">
+                <div class="mb-2">
+                  <label class="form-label">Serviço</label>
+                  <select class="form-select" name="slotService" required>
+                    <option value="">Selecione</option>
+                    <option value="consulta">Consulta</option>
+                    <option value="exame">Exame</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Data</label>
+                  <input type="date" class="form-control" name="slotDate" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label">Hora</label>
+                  <input type="time" class="form-control" name="slotTime" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Descrição (opcional)</label>
+                  <input type="text" class="form-control" name="slotLabel" placeholder="Ex: Consulta inicial">
+                </div>
+                <button class="btn btn-primary w-100">Adicionar horário</button>
+              </form>
+              <p class="text-muted small mt-3 mb-0">Esses horários aparecem automaticamente no formulário público.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="card dashboard-card h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Horários disponibilizados</h3>
+                <span class="badge text-bg-light" id="slot-count-badge">0 ativos</span>
+              </div>
+              <div class="admin-list" id="slot-list"></div>
+              <p class="text-center text-muted small mt-3" id="slot-empty-list">Nenhum horário cadastrado.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div> <!-- Fechamento do container -->
+    </section>
+  </main>
+
+  <!-- Modal para Cadastro/Edição de Pacientes -->
+  <div class="modal fade" id="patientModal" tabindex="-1" aria-labelledby="patientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="patientModalLabel">Novo Paciente</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="patient-form">
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Nome Completo *</label>
+                <input type="text" class="form-control" name="name" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" name="email" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Telefone *</label>
+                <input type="tel" class="form-control" name="phone" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Data de Nascimento</label>
+                <input type="date" class="form-control" name="birthDate">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Gênero</label>
+                <select class="form-select" name="gender">
+                  <option value="">Selecione</option>
+                  <option value="masculino">Masculino</option>
+                  <option value="feminino">Feminino</option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Endereço</label>
+                <input type="text" class="form-control" name="address" placeholder="Rua, número, bairro">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Cidade</label>
+                <input type="text" class="form-control" name="city">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">CEP</label>
+                <input type="text" class="form-control" name="zipCode" placeholder="00000-000">
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Observações Médicas</label>
+                <textarea class="form-control" name="medicalNotes" rows="3" placeholder="Alergias, medicamentos, histórico relevante..."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="save-patient-btn">Salvar Paciente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Cadastro/Edição de Pacientes -->
+  <div class="modal fade" id="patientModal" tabindex="-1" aria-labelledby="patientModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="patientModalLabel">Novo Paciente</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="patient-form">
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Nome Completo *</label>
+                <input type="text" class="form-control" name="name" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" name="email" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Telefone *</label>
+                <input type="tel" class="form-control" name="phone" placeholder="(11) 99999-9999" maxlength="15" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Data de Nascimento</label>
+                <input type="date" class="form-control" name="birthDate">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Gênero</label>
+                <select class="form-select" name="gender">
+                  <option value="">Selecione</option>
+                  <option value="masculino">Masculino</option>
+                  <option value="feminino">Feminino</option>
+                  <option value="outro">Outro</option>
+                </select>
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Endereço</label>
+                <input type="text" class="form-control" name="address" placeholder="Rua, número, bairro">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Cidade</label>
+                <input type="text" class="form-control" name="city">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">CEP</label>
+                <input type="text" class="form-control" name="zipCode" placeholder="00000-000">
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Observações Médicas</label>
+                <textarea class="form-control" name="medicalNotes" rows="3" placeholder="Alergias, medicamentos, histórico relevante..."></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="save-patient-btn">Salvar Paciente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Histórico do Cliente -->
+  <div class="modal fade" id="clientHistoryModal" tabindex="-1" aria-labelledby="clientHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientHistoryModalLabel">
+            <i class="bi bi-clock-history me-2"></i>Histórico do Cliente
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="client-history-content">
+            <div class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Carregando...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Editar Agendamento -->
+  <div class="modal fade" id="editAppointmentModal" tabindex="-1" aria-labelledby="editAppointmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editAppointmentModalLabel">Editar Agendamento</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="edit-appointment-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Nome do Cliente</label>
+              <input type="text" class="form-control" id="edit-client-name" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="edit-client-email" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Telefone</label>
+              <input type="tel" class="form-control" id="edit-client-phone" placeholder="(11) 99999-9999" maxlength="15">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data *</label>
+              <input type="date" class="form-control" id="edit-appointment-date" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Hora *</label>
+              <input type="time" class="form-control" id="edit-appointment-time" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observações</label>
+              <textarea class="form-control" id="edit-appointment-notes" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação para Remoção de Horário -->
+  <div class="modal fade" id="removeSlotModal" tabindex="-1" aria-labelledby="removeSlotModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="removeSlotModalLabel">
+            <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+            Confirmar Remoção
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="removeSlotContent">
+            <p class="mb-3">Tem certeza que deseja remover este horário?</p>
+            <div class="card bg-light">
+              <div class="card-body py-2">
+                <div id="slotDetails"></div>
+              </div>
+            </div>
+            <div id="warningMessage" class="alert alert-warning mt-3 d-none">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              <strong>ATENÇÃO:</strong> Este horário está reservado por um cliente!<br>
+              Remover este horário cancelará automaticamente o agendamento.
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger" id="confirmRemoveSlot">
+            <i class="bi bi-trash me-1"></i>
+            Remover Horário
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    console.log("Admin login script carregado");
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("DOM carregado - configurando admin login");
+      
+      const form = document.getElementById('admin-login-form');
+      if (!form) {
+        console.error("Formulário admin não encontrado!");
+        return;
+      }
+      
+      // Remover event listeners anteriores para evitar duplicação
+      const newForm = form.cloneNode(true);
+      form.parentNode.replaceChild(newForm, form);
+      
+      const loginForm = document.getElementById('admin-login-form');
+      
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Admin login submetido");
+        
+        // Remove alertas anteriores
+        const alerts = loginForm.querySelectorAll('.alert-danger, .alert');
+        alerts.forEach(alert => alert.remove());
+        
+        const email = loginForm.querySelector('[name="email"]').value.trim().toLowerCase();
+        const password = loginForm.querySelector('[name="password"]').value.trim();
+        
+        console.log("Dados admin:", email, "senha:", password ? "***" : "vazia");
+        
+        if (!email || !password) {
+          showAdminError("Por favor, preencha todos os campos.");
+          return;
+        }
+        
+        // Credenciais válidas
+        const validEmail = "admin@agendafacil.com";
+        const validPassword = "admin123";
+        
+        console.log("Validando credenciais...");
+        
+        if (email === validEmail && password === validPassword) {
+          console.log("✅ Credenciais válidas, fazendo login...");
+          
+          try {
+            // Criar sessão admin
+            const sessionData = {
+              email: email,
+              timestamp: Date.now()
+            };
+            
+            sessionStorage.setItem('agenda_admin_session', JSON.stringify(sessionData));
+            console.log("✅ Sessão admin criada:", sessionData);
+            
+            // Esconder login e mostrar dashboard
+            const loginSection = document.getElementById('admin-login-section');
+            const dashboardSection = document.getElementById('admin-dashboard-section');
+            const logoutBtn = document.getElementById('admin-logout');
+            
+            console.log("Elementos encontrados:", {
+              loginSection: !!loginSection,
+              dashboardSection: !!dashboardSection,
+              logoutBtn: !!logoutBtn
+            });
+            
+            if (loginSection) {
+              loginSection.classList.add('d-none');
+              console.log("✅ Login section escondida");
+            }
+            
+            if (dashboardSection) {
+              dashboardSection.classList.remove('d-none');
+              console.log("✅ Dashboard section exibida");
+            }
+            
+            if (logoutBtn) {
+              logoutBtn.classList.remove('d-none');
+              logoutBtn.removeAttribute('hidden');
+              console.log("✅ Botão logout exibido");
+            }
+            
+            console.log("✅ Dashboard admin exibido com sucesso");
+            
+            // Configurar dashboard após um pequeno delay
+            setTimeout(() => {
+              console.log("Configurando dashboard...");
+              if (typeof setupAdminDashboard === 'function') {
+                setupAdminDashboard();
+              } else {
+                console.warn("setupAdminDashboard não está definida");
+              }
+            }, 200);
+            
+          } catch (error) {
+            console.error("❌ Erro ao criar sessão admin:", error);
+            showAdminError("Erro ao processar login: " + error.message);
+          }
+        } else {
+          console.log("❌ Credenciais inválidas");
+          showAdminError("Credenciais inválidas. Use: admin@agendafacil.com / admin123");
+        }
+      });
+      
+      function showAdminError(message) {
+        const error = document.createElement('div');
+        error.className = 'alert alert-danger mt-3';
+        error.textContent = message;
+        form.appendChild(error);
+      }
+      
+      // Verificar se já existe sessão
+      try {
+        const session = sessionStorage.getItem('agenda_admin_session');
+        if (session) {
+          const sessionData = JSON.parse(session);
+          const validEmail = "admin@agendafacil.com";
+          
+          // Verificar se sessão é válida (não expirou - 8 horas)
+          const eightHours = 8 * 60 * 60 * 1000;
+          if (sessionData.email === validEmail && 
+              Date.now() - sessionData.timestamp < eightHours) {
+            
+            console.log("Sessão admin válida encontrada");
+            
+          // Mostrar dashboard diretamente
+          const loginSection = document.getElementById('admin-login-section');
+          const dashboardSection = document.getElementById('admin-dashboard-section');
+          const logoutBtn = document.getElementById('admin-logout');
+          
+          if (loginSection) loginSection.classList.add('d-none');
+          if (dashboardSection) dashboardSection.classList.remove('d-none');
+          if (logoutBtn) logoutBtn.removeAttribute('hidden');
+          
+          // Configurar dashboard após mostrar
+          setTimeout(() => {
+            setupAdminDashboard();
+          }, 100);
+          } else {
+            console.log("Sessão admin expirada");
+            sessionStorage.removeItem('agenda_admin_session');
+          }
+        }
+      } catch (error) {
+        console.error("Erro ao verificar sessão admin:", error);
+        sessionStorage.removeItem('agenda_admin_session');
+      }
+      
+      // Logout
+      const logoutBtn = document.getElementById('admin-logout');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function() {
+          console.log("Logout admin");
+          sessionStorage.removeItem('agenda_admin_session');
+          window.location.reload();
+        });
+      }
+      
+      console.log("Admin login configurado com sucesso");
+      
+      // Configurar formulário de horários
+      setupSlotForm();
+      
+      // Configurar dashboard administrativo
+      setupAdminDashboard();
+    });
+    
+    function setupSlotForm() {
+      const slotForm = document.getElementById('slot-form');
+      if (!slotForm) {
+        console.warn("Formulário de slots não encontrado");
+        return;
+      }
+      
+      console.log("Configurando formulário de slots...");
+      
+      slotForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Formulário de slot submetido");
+        
+        // Remove alertas anteriores
+        const alerts = slotForm.querySelectorAll('.alert');
+        alerts.forEach(alert => alert.remove());
+        
+        const service = slotForm.querySelector('[name="slotService"]').value;
+        const date = slotForm.querySelector('[name="slotDate"]').value;
+        const time = slotForm.querySelector('[name="slotTime"]').value;
+        const label = slotForm.querySelector('[name="slotLabel"]').value.trim();
+        
+        console.log("Dados do slot:", { service, date, time, label });
+        
+        if (!service || !date || !time) {
+          showSlotError("Por favor, preencha todos os campos obrigatórios.");
+          return;
+        }
+        
+        // Verificar se já existe
+        try {
+          const existingSlots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const existing = existingSlots.find(slot => 
+            slot.date === date && 
+            slot.time === time && 
+            (slot.service || 'consulta') === service
+          );
+          
+          if (existing) {
+            showSlotError("Já existe um horário cadastrado para esta data, hora e serviço.");
+            return;
+          }
+          
+          // Criar novo slot
+          const newSlot = {
+            id: 'slot_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+            date: date,
+            time: time,
+            label: label || '',
+            service: service,
+            isBooked: false,
+            createdAt: new Date().toISOString()
+          };
+          
+          console.log("Criando slot:", newSlot);
+          
+          // Salvar no localStorage
+          existingSlots.push(newSlot);
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(existingSlots));
+          
+          // Limpar formulário
+          slotForm.reset();
+          
+          // Mostrar sucesso
+          const success = document.createElement('div');
+          success.className = 'alert alert-success mt-3';
+          success.textContent = `Horário adicionado com sucesso! ${date} às ${time}`;
+          slotForm.appendChild(success);
+          
+          // Remover mensagem após 3 segundos
+          setTimeout(() => {
+            success.remove();
+          }, 3000);
+          
+          console.log("Slot criado com sucesso");
+          
+          // Atualizar lista de slots se existir
+          updateSlotsList();
+          
+        } catch (error) {
+          console.error("Erro ao criar slot:", error);
+          showSlotError("Erro ao salvar horário. Tente novamente.");
+        }
+      });
+      
+      function showSlotError(message) {
+        const error = document.createElement('div');
+        error.className = 'alert alert-danger mt-3';
+        error.textContent = message;
+        slotForm.appendChild(error);
+      }
+      
+      function updateSlotsList() {
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const slotList = document.getElementById('slot-list');
+          const slotCountBadge = document.getElementById('slot-count-badge');
+          
+          if (slotCountBadge) {
+            const availableCount = slots.filter(slot => !slot.isBooked).length;
+            slotCountBadge.textContent = `${availableCount} disponíveis`;
+          }
+          
+          if (slotList) {
+            if (slots.length === 0) {
+              slotList.innerHTML = '<div class="text-center text-muted py-3">Nenhum horário cadastrado</div>';
+            } else {
+              // Ordenar slots por data e hora
+              const sortedSlots = slots.sort((a, b) => {
+                const dateA = new Date(`${a.date}T${a.time}`);
+                const dateB = new Date(`${b.date}T${b.time}`);
+                return dateA - dateB;
+              });
+              
+              slotList.innerHTML = sortedSlots.map(slot => `
+                <div class="card mb-2 border-0 shadow-sm">
+                  <div class="card-body py-2">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div class="flex-grow-1">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                          <strong>${slot.label || 'Horário disponível'}</strong>
+                          <span class="badge ${slot.isBooked ? 'bg-warning' : 'bg-success'}">
+                            ${slot.isBooked ? 'Reservado' : 'Disponível'}
+                          </span>
+                        </div>
+                        <small class="text-muted">
+                          <i class="bi bi-calendar3"></i> ${formatDate(slot.date)} • 
+                          <i class="bi bi-clock"></i> ${slot.time} • 
+                          <i class="bi bi-heart-pulse"></i> ${slot.service}
+                          ${slot.isBooked ? '<br><i class="bi bi-info-circle text-warning"></i> Este horário já foi agendado por um cliente' : ''}
+                        </small>
+                      </div>
+                      <div class="d-flex gap-1">
+                        ${slot.isBooked ? 
+                          `<button class="btn btn-sm btn-outline-warning" onclick="releaseSlot('${slot.id}')" title="Liberar horário">
+                            <i class="bi bi-unlock"></i>
+                          </button>` : ''
+                        }
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeSlot('${slot.id}')" title="Remover horário">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        } catch (error) {
+          console.error("Erro ao atualizar lista de slots:", error);
+        }
+      }
+      
+      function formatDate(dateStr) {
+        try {
+          const [year, month, day] = dateStr.split('-');
+          const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          return date.toLocaleDateString('pt-BR', {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short'
+          });
+        } catch (error) {
+          return dateStr;
+        }
+      }
+      
+      // Atualizar lista inicial
+      updateSlotsList();
+      
+      console.log("Formulário de slots configurado com sucesso");
+    }
+    
+    function setupAdminDashboard() {
+      console.log("Configurando dashboard administrativo...");
+      
+      // Renderizar agendamentos
+      renderAdminAppointments();
+      
+      // Renderizar pacientes
+      renderPatientsList();
+      
+      // Configurar busca
+      const searchInput = document.getElementById('admin-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', renderAdminAppointments);
+      }
+      
+      const patientSearch = document.getElementById('patient-search');
+      if (patientSearch) {
+        patientSearch.addEventListener('input', renderPatientsList);
+      }
+      
+      // Configurar botões de ação
+      setupAppointmentActions();
+      setupPatientActions();
+      
+      // Configurar formulário de edição
+      setupEditAppointmentForm();
+      
+      console.log("Dashboard administrativo configurado");
+    }
+    
+    function renderAdminAppointments() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const searchTerm = document.getElementById('admin-search')?.value.toLowerCase() || '';
+        
+        console.log("Renderizando agendamentos:", appointments.length);
+        
+        // Filtrar agendamentos
+        const filteredAppointments = appointments.filter(app => {
+          if (!searchTerm) return true;
+          return app.clientName.toLowerCase().includes(searchTerm) ||
+                 app.clientEmail.toLowerCase().includes(searchTerm) ||
+                 app.service.toLowerCase().includes(searchTerm);
+        });
+        
+        // Separar por tipo
+        const consultas = filteredAppointments.filter(app => app.service === 'consulta');
+        const exames = filteredAppointments.filter(app => app.service === 'exame');
+        
+        // Renderizar consultas
+        const consultasList = document.getElementById('admin-appointments-consulta');
+        if (consultasList) {
+          consultasList.innerHTML = renderAppointmentCards(consultas);
+        }
+        
+        // Renderizar exames
+        const examesList = document.getElementById('admin-appointments-exame');
+        if (examesList) {
+          examesList.innerHTML = renderAppointmentCards(exames);
+        }
+        
+        // Mostrar/esconder mensagem vazia
+        const emptyMessage = document.getElementById('admin-empty');
+        if (emptyMessage) {
+          emptyMessage.classList.toggle('d-none', filteredAppointments.length > 0);
+        }
+        
+        // Atualizar resumo
+        updateAdminSummary(appointments);
+        
+        console.log("Agendamentos renderizados - Consultas:", consultas.length, "Exames:", exames.length);
+        
+      } catch (error) {
+        console.error("Erro ao renderizar agendamentos:", error);
+      }
+    }
+    
+    function renderAppointmentCards(appointments) {
+      if (!appointments.length) {
+        return '<div class="text-center text-muted py-3"><small>Nenhum agendamento</small></div>';
+      }
+      
+      // Ordenar por data e hora
+      const sorted = appointments.sort((a, b) => {
+        const dateA = new Date(`${a.date}T${a.time}`);
+        const dateB = new Date(`${b.date}T${b.time}`);
+        return dateA - dateB;
+      });
+      
+      return sorted.map(appointment => {
+        const history = getClientHistory(appointment.clientEmail);
+        const statusClass = getStatusClass(appointment.status);
+        const statusLabel = getStatusLabel(appointment.status);
+        
+        return `
+          <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <h6 class="mb-1">
+                    <a href="#" class="text-decoration-none client-name-link" 
+                       data-client-email="${appointment.clientEmail}" 
+                       data-client-name="${appointment.clientName}"
+                       title="Ver histórico completo - Clique para abrir popup">
+                      ${appointment.clientName}
+                    </a>
+                    <span class="badge bg-info bg-opacity-10 text-info ms-2 small" 
+                          title="Total: ${history.total} | Confirmados: ${history.confirmed} | Cancelados: ${history.cancelled} | Reagendados: ${history.rescheduled}">
+                      📊 ${history.total}
+                    </span>
+                  </h6>
+                  <p class="mb-0 text-muted small">
+                    <i class="bi bi-envelope me-1"></i>${appointment.clientEmail}
+                  </p>
+                  ${appointment.clientPhone ? `
+                    <p class="mb-0 text-muted small">
+                      <i class="bi bi-phone me-1"></i>${appointment.clientPhone}
+                    </p>
+                  ` : ''}
+                  <div class="mt-2 small">
+                    <span class="badge bg-success bg-opacity-10 text-success me-1" title="Confirmados">
+                      ✓ ${history.confirmed}
+                    </span>
+                    <span class="badge bg-danger bg-opacity-10 text-danger me-1" title="Cancelados">
+                      ✗ ${history.cancelled}
+                    </span>
+                    <span class="badge bg-warning bg-opacity-10 text-warning" title="Reagendados">
+                      🔄 ${history.rescheduled}
+                    </span>
+                  </div>
+                </div>
+                <span class="badge ${statusClass}">${statusLabel}</span>
+              </div>
+              
+              <div class="row mt-3 small text-muted">
+                <div class="col-6">
+                  <i class="bi bi-heart-pulse me-1"></i>
+                  <strong>${appointment.service === 'consulta' ? 'Consulta' : 'Exame'}</strong>
+                </div>
+                <div class="col-6 text-end">
+                  <i class="bi bi-calendar3 me-1"></i>${formatDate(appointment.date)} • 
+                  <i class="bi bi-clock me-1"></i>${appointment.time}
+                </div>
+              </div>
+              
+              ${appointment.notes ? `
+                <div class="mt-2 small">
+                  <i class="bi bi-chat-text me-1 text-muted"></i>
+                  <em>${appointment.notes}</em>
+                </div>
+              ` : ''}
+              
+              <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-sm btn-outline-primary" 
+                        data-action="edit" data-id="${appointment.id}" title="Editar agendamento">
+                  <i class="bi bi-pencil"></i> Editar
+                </button>
+                <button class="btn btn-sm btn-outline-success" 
+                        data-action="confirm" data-id="${appointment.id}" title="Confirmar agendamento">
+                  <i class="bi bi-check"></i> Confirmar
+                </button>
+                <button class="btn btn-sm btn-outline-danger" 
+                        data-action="delete" data-id="${appointment.id}" title="Excluir agendamento">
+                  <i class="bi bi-trash"></i> Excluir
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function getClientHistory(clientEmail) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const clientAppointments = appointments.filter(app => app.clientEmail === clientEmail);
+        
+        const total = clientAppointments.length;
+        const confirmed = clientAppointments.filter(app => app.status === 'confirmed').length;
+        const cancelled = clientAppointments.filter(app => app.status === 'cancelled').length;
+        const rescheduled = clientAppointments.filter(app => 
+          app.updatedAt && app.updatedAt !== app.createdAt && app.status !== 'cancelled'
+        ).length;
+        
+        return {
+          total,
+          confirmed,
+          cancelled,
+          rescheduled,
+          appointments: clientAppointments.sort((a, b) => {
+            const dateA = new Date(a.createdAt);
+            const dateB = new Date(b.createdAt);
+            return dateB - dateA; // Mais recente primeiro
+          })
+        };
+      } catch (error) {
+        console.error("Erro ao calcular histórico:", error);
+        return { total: 0, confirmed: 0, cancelled: 0, rescheduled: 0, appointments: [] };
+      }
+    }
+    
+    function setupAppointmentActions() {
+      // Event listener para ações dos agendamentos
+      document.addEventListener('click', function(e) {
+        const actionBtn = e.target.closest('button[data-action]');
+        if (actionBtn) {
+          handleAppointmentAction(actionBtn);
+        }
+        
+        // Event listener para links de histórico do cliente
+        const clientLink = e.target.closest('.client-name-link');
+        if (clientLink) {
+          e.preventDefault();
+          const email = clientLink.dataset.clientEmail;
+          const name = clientLink.dataset.clientName;
+          if (email && name) {
+            showClientHistoryPopup(email, name);
+          }
+        }
+      });
+    }
+    
+    function handleAppointmentAction(button) {
+      const action = button.dataset.action;
+      const appointmentId = button.dataset.id;
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(app => app.id === appointmentId);
+        
+        if (!appointment) {
+          alert('Agendamento não encontrado.');
+          return;
+        }
+        
+        switch (action) {
+          case 'confirm':
+            // Confirmar diretamente sem popup
+            appointment.status = 'confirmed';
+            appointment.updatedAt = new Date().toISOString();
+            localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+            renderAdminAppointments();
+            showAdminFeedback(`${appointment.clientName} confirmado!`, 'success');
+            console.log("Agendamento confirmado:", appointment.clientName);
+            break;
+            
+          case 'delete':
+            // Excluir diretamente sem popup
+            // Liberar slot se existir
+            if (appointment.slotId) {
+              const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+              const slot = slots.find(s => s.id === appointment.slotId);
+              if (slot) {
+                slot.isBooked = false;
+                localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+                console.log("Slot liberado:", slot.id);
+              }
+            }
+            
+            // Remover agendamento
+            const filteredAppointments = appointments.filter(app => app.id !== appointmentId);
+            localStorage.setItem('agenda_facil_appointments', JSON.stringify(filteredAppointments));
+            renderAdminAppointments();
+            showAdminFeedback(`${appointment.clientName} excluído!`, 'info');
+            console.log("Agendamento excluído:", appointment.clientName);
+            break;
+            
+          case 'edit':
+            // Abrir modal de edição
+            openEditAppointmentModal(appointmentId);
+            break;
+        }
+        
+      } catch (error) {
+        console.error("Erro ao processar ação:", error);
+        alert('Erro ao processar ação. Tente novamente.');
+      }
+    }
+    
+    function showClientHistoryPopup(clientEmail, clientName) {
+      console.log("Abrindo histórico para:", clientName, clientEmail);
+      
+      const history = getClientHistory(clientEmail);
+      
+      // Usar modal existente no HTML
+      const modal = document.getElementById('clientHistoryModal');
+      const modalTitle = document.getElementById('clientHistoryModalLabel');
+      
+      if (!modal) {
+        console.error("Modal de histórico não encontrado no HTML");
+        showAdminFeedback('Erro: Modal não encontrado.', 'danger');
+        return;
+      }
+      
+      // Atualizar título
+      if (modalTitle) {
+        modalTitle.innerHTML = `
+          <i class="bi bi-clock-history me-2"></i>
+          Histórico - ${clientName}
+        `;
+      }
+      
+      // Atualizar conteúdo
+      const content = document.getElementById('client-history-content');
+      if (content) {
+        content.innerHTML = `
+          <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-primary bg-opacity-10 border-primary border-opacity-25 text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-primary mb-0">${history.total}</h3>
+                  <small class="text-muted">Total</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-success bg-opacity-10 border-success border-opacity-25 text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-success mb-0">${history.confirmed}</h3>
+                  <small class="text-muted">Confirmados</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-danger bg-opacity-10 border-danger border-opacity-25 text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-danger mb-0">${history.cancelled}</h3>
+                  <small class="text-muted">Cancelados</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-warning bg-opacity-10 border-warning border-opacity-25 text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-warning mb-0">${history.rescheduled}</h3>
+                  <small class="text-muted">Reagendados</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <hr class="my-4">
+          
+          <h6 class="fw-semibold mb-3">
+            <i class="bi bi-calendar-check me-2"></i>
+            Histórico Completo (${history.appointments.length})
+          </h6>
+          
+          ${history.appointments.length > 0 ? `
+            <div style="max-height: 400px; overflow-y: auto;">
+              ${history.appointments.map(app => {
+                const isRescheduled = app.updatedAt && app.updatedAt !== app.createdAt;
+                const createdDate = new Date(app.createdAt).toLocaleString('pt-BR');
+                const updatedDate = isRescheduled ? new Date(app.updatedAt).toLocaleString('pt-BR') : null;
+                
+                return `
+                  <div class="card mb-2 border-0 bg-light">
+                    <div class="card-body py-2">
+                      <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                          <div class="d-flex align-items-center gap-2 mb-1">
+                            <strong>${app.service === 'consulta' ? 'Consulta' : 'Exame'}</strong>
+                            <span class="badge ${getStatusClass(app.status)} small">
+                              ${getStatusLabel(app.status)}
+                            </span>
+                            ${isRescheduled ? '<span class="badge bg-warning bg-opacity-25 text-warning small">Reagendado</span>' : ''}
+                          </div>
+                          <div class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>${formatDate(app.date)} 
+                            <i class="bi bi-clock me-1 ms-2"></i>${app.time}
+                          </div>
+                          ${app.notes ? `<div class="small mt-1"><em>"${app.notes}"</em></div>` : ''}
+                          <div class="small text-muted mt-1">
+                            <i class="bi bi-plus-circle me-1"></i>Criado: ${createdDate}
+                            ${updatedDate ? `<br><i class="bi bi-pencil me-1"></i>Atualizado: ${updatedDate}` : ''}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-calendar-x fs-1"></i>
+              <p>Nenhum agendamento encontrado</p>
+            </div>
+          `}
+        `;
+      }
+      
+      // Mostrar modal
+      if (typeof bootstrap !== 'undefined') {
+        try {
+          const bootstrapModal = new bootstrap.Modal(modal);
+          bootstrapModal.show();
+          console.log("Modal de histórico exibido para:", clientName);
+        } catch (error) {
+          console.error("Erro ao exibir modal:", error);
+          showAdminFeedback('Erro ao abrir histórico.', 'danger');
+        }
+      } else {
+        console.error("Bootstrap não está disponível");
+        showAdminFeedback('Erro: Bootstrap não carregado.', 'danger');
+      }
+    }
+    
+    function updateAdminSummary(appointments) {
+      const summaryTarget = document.getElementById('admin-summary');
+      if (summaryTarget) {
+        const pending = appointments.filter(app => app.status === 'pending').length;
+        const confirmed = appointments.filter(app => app.status === 'confirmed').length;
+        const cancelled = appointments.filter(app => app.status === 'cancelled').length;
+        
+        summaryTarget.innerHTML = `
+          <li class="d-flex justify-content-between">
+            <span>Pendentes</span> 
+            <strong>${pending}</strong>
+          </li>
+          <li class="d-flex justify-content-between">
+            <span>Confirmados</span> 
+            <strong>${confirmed}</strong>
+          </li>
+          <li class="d-flex justify-content-between">
+            <span>Cancelados</span> 
+            <strong>${cancelled}</strong>
+          </li>
+        `;
+      }
+    }
+    
+    function getStatusClass(status) {
+      const statusClasses = {
+        'pending': 'bg-warning text-dark',
+        'confirmed': 'bg-success text-white',
+        'cancelled': 'bg-danger text-white'
+      };
+      return statusClasses[status] || 'bg-secondary text-white';
+    }
+    
+    function getStatusLabel(status) {
+      const statusLabels = {
+        'pending': 'Agendado',
+        'confirmed': 'Confirmado',
+        'cancelled': 'Cancelado'
+      };
+      return statusLabels[status] || 'Agendado';
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    function showAdminFeedback(message, type) {
+      const feedback = document.createElement('div');
+      feedback.className = `alert alert-${type} position-fixed`;
+      feedback.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+      feedback.innerHTML = `
+        <div class="d-flex align-items-center">
+          <i class="bi bi-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+          ${message}
+        </div>
+      `;
+      
+      document.body.appendChild(feedback);
+      
+      setTimeout(() => {
+        feedback.remove();
+      }, 3000);
+    }
+    
+    function renderPatientsList() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const searchTerm = document.getElementById('patient-search')?.value.toLowerCase() || '';
+        
+        console.log("Renderizando pacientes:", patients.length);
+        
+        // Filtrar pacientes
+        const filteredPatients = patients.filter(patient => {
+          if (!searchTerm) return true;
+          return patient.name.toLowerCase().includes(searchTerm) ||
+                 patient.email.toLowerCase().includes(searchTerm) ||
+                 (patient.phone && patient.phone.toLowerCase().includes(searchTerm));
+        });
+        
+        // Atualizar contador
+        const countBadge = document.getElementById('patient-count-badge');
+        if (countBadge) {
+          countBadge.textContent = `${filteredPatients.length} pacientes encontrados`;
+        }
+        
+        // Renderizar lista
+        const patientList = document.getElementById('patient-list');
+        const emptyList = document.getElementById('patient-empty-list');
+        
+        if (patientList) {
+          if (filteredPatients.length === 0) {
+            patientList.innerHTML = '';
+            if (emptyList) emptyList.classList.remove('d-none');
+          } else {
+            if (emptyList) emptyList.classList.add('d-none');
+            
+            // Ordenar por nome
+            const sortedPatients = filteredPatients.sort((a, b) => a.name.localeCompare(b.name));
+            
+            patientList.innerHTML = sortedPatients.map(patient => {
+              const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+              const patientAppointments = appointments.filter(app => app.clientEmail === patient.email);
+              const totalAppointments = patientAppointments.length;
+              
+              return `
+                <div class="card mb-2 border-0 shadow-sm">
+                  <div class="card-body py-2">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div class="flex-grow-1">
+                        <h6 class="mb-1">
+                          <a href="#" class="text-decoration-none patient-name-link" 
+                             data-patient-email="${patient.email}" 
+                             data-patient-name="${patient.name}"
+                             title="Ver histórico - Clique para abrir popup">
+                            ${patient.name}
+                          </a>
+                          ${totalAppointments > 0 ? `
+                            <span class="badge bg-info bg-opacity-10 text-info ms-2 small">
+                              ${totalAppointments} agendamento${totalAppointments > 1 ? 's' : ''}
+                            </span>
+                          ` : ''}
+                        </h6>
+                        <p class="mb-0 text-muted small">
+                          <i class="bi bi-envelope me-1"></i>${patient.email}
+                        </p>
+                        ${patient.phone ? `
+                          <p class="mb-0 text-muted small">
+                            <i class="bi bi-phone me-1"></i>${patient.phone}
+                          </p>
+                        ` : ''}
+                        ${patient.birthDate ? `
+                          <p class="mb-0 text-muted small">
+                            <i class="bi bi-calendar me-1"></i>Nascimento: ${formatDate(patient.birthDate)}
+                          </p>
+                        ` : ''}
+                      </div>
+                      <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-outline-primary" 
+                                data-patient-action="edit" data-patient-id="${patient.id}" 
+                                title="Editar paciente">
+                          <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" 
+                                data-patient-action="delete" data-patient-id="${patient.id}" 
+                                title="Excluir paciente">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+        
+        console.log("Pacientes renderizados:", filteredPatients.length);
+        
+      } catch (error) {
+        console.error("Erro ao renderizar pacientes:", error);
+      }
+    }
+    
+    function setupPatientActions() {
+      // Event listener para ações dos pacientes
+      document.addEventListener('click', function(e) {
+        const patientActionBtn = e.target.closest('button[data-patient-action]');
+        if (patientActionBtn) {
+          handlePatientAction(patientActionBtn);
+        }
+        
+        // Event listener para links de histórico do paciente
+        const patientLink = e.target.closest('.patient-name-link');
+        if (patientLink) {
+          e.preventDefault();
+          const email = patientLink.dataset.patientEmail;
+          const name = patientLink.dataset.patientName;
+          if (email && name) {
+            showClientHistoryPopup(email, name);
+          }
+        }
+      });
+      
+      // Botão adicionar paciente
+      const addPatientBtn = document.getElementById('add-patient-btn');
+      if (addPatientBtn) {
+        addPatientBtn.addEventListener('click', function() {
+          openPatientModal();
+        });
+      }
+      
+      // Configurar modal de paciente
+      setupPatientModal();
+    }
+    
+    function openPatientModal(patientId = null) {
+      console.log("Abrindo modal de paciente:", patientId || "novo");
+      
+      const modal = document.getElementById('patientModal');
+      const modalTitle = document.getElementById('patientModalLabel');
+      const form = document.getElementById('patient-form');
+      
+      if (!modal || !form) {
+        console.error("Modal ou formulário de paciente não encontrado");
+        showAdminFeedback('Erro: Modal não encontrado.', 'danger');
+        return;
+      }
+      
+      // Limpar formulário
+      form.reset();
+      
+      if (patientId) {
+        // Modo edição
+        try {
+          const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+          const patient = patients.find(p => p.id === patientId);
+          
+          if (!patient) {
+            showAdminFeedback('Paciente não encontrado.', 'danger');
+            return;
+          }
+          
+          modalTitle.textContent = 'Editar Paciente';
+          
+          // Preencher campos
+          form.querySelector('[name="name"]').value = patient.name || '';
+          form.querySelector('[name="email"]').value = patient.email || '';
+          form.querySelector('[name="phone"]').value = patient.phone || '';
+          form.querySelector('[name="birthDate"]').value = patient.birthDate || '';
+          form.querySelector('[name="gender"]').value = patient.gender || '';
+          form.querySelector('[name="address"]').value = patient.address || '';
+          form.querySelector('[name="city"]').value = patient.city || '';
+          form.querySelector('[name="zipCode"]').value = patient.zipCode || '';
+          form.querySelector('[name="medicalNotes"]').value = patient.medicalNotes || '';
+          
+          // Armazenar ID para edição
+          form.dataset.editingPatientId = patientId;
+          
+        } catch (error) {
+          console.error("Erro ao carregar dados do paciente:", error);
+          showAdminFeedback('Erro ao carregar dados do paciente.', 'danger');
+          return;
+        }
+      } else {
+        // Modo criação
+        modalTitle.textContent = 'Novo Paciente';
+        delete form.dataset.editingPatientId;
+      }
+      
+      // Mostrar modal
+      try {
+        const bootstrapModal = new bootstrap.Modal(modal);
+        bootstrapModal.show();
+        console.log("Modal de paciente aberto");
+      } catch (error) {
+        console.error("Erro ao abrir modal:", error);
+        showAdminFeedback('Erro ao abrir modal.', 'danger');
+      }
+    }
+    
+    function setupPatientModal() {
+      const form = document.getElementById('patient-form');
+      if (!form) {
+        console.warn("Formulário de paciente não encontrado");
+        return;
+      }
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Salvando paciente...");
+        
+        const formData = new FormData(form);
+        const patientData = {
+          name: formData.get('name')?.trim() || '',
+          email: formData.get('email')?.trim().toLowerCase() || '',
+          phone: formData.get('phone')?.trim() || '',
+          birthDate: formData.get('birthDate') || '',
+          gender: formData.get('gender') || '',
+          address: formData.get('address')?.trim() || '',
+          city: formData.get('city')?.trim() || '',
+          zipCode: formData.get('zipCode')?.trim() || '',
+          medicalNotes: formData.get('medicalNotes')?.trim() || ''
+        };
+        
+        // Validações
+        if (!patientData.name || !patientData.email || !patientData.phone) {
+          showAdminFeedback('Por favor, preencha nome, email e telefone.', 'warning');
+          return;
+        }
+        
+        // Validar email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(patientData.email)) {
+          showAdminFeedback('Por favor, informe um email válido.', 'warning');
+          return;
+        }
+        
+        // Validar telefone
+        const phoneClean = patientData.phone.replace(/\D/g, '');
+        if (phoneClean.length !== 11 || phoneClean.substring(2, 3) !== '9') {
+          showAdminFeedback('Telefone deve ter formato brasileiro: (11) 9XXXX-XXXX', 'warning');
+          return;
+        }
+        
+        try {
+          const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+          const editingId = form.dataset.editingPatientId;
+          
+          if (editingId) {
+            // Modo edição
+            const patientIndex = patients.findIndex(p => p.id === editingId);
+            if (patientIndex >= 0) {
+              patients[patientIndex] = {
+                ...patients[patientIndex],
+                ...patientData,
+                updatedAt: new Date().toISOString()
+              };
+              console.log("Paciente atualizado:", patients[patientIndex].name);
+              showAdminFeedback(`${patientData.name} atualizado!`, 'success');
+            }
+          } else {
+            // Modo criação
+            // Verificar se email já existe
+            const existingPatient = patients.find(p => p.email === patientData.email);
+            if (existingPatient) {
+              showAdminFeedback('Já existe um paciente com este email.', 'warning');
+              return;
+            }
+            
+            const newPatient = {
+              id: 'patient_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+              ...patientData,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+            
+            patients.push(newPatient);
+            console.log("Novo paciente criado:", newPatient.name);
+            showAdminFeedback(`${patientData.name} cadastrado!`, 'success');
+          }
+          
+          localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+          
+          // Fechar modal
+          const modal = document.getElementById('patientModal');
+          if (modal && typeof bootstrap !== 'undefined') {
+            const bootstrapModal = bootstrap.Modal.getInstance(modal);
+            if (bootstrapModal) {
+              bootstrapModal.hide();
+            }
+          }
+          
+          // Atualizar lista
+          renderPatientsList();
+          
+        } catch (error) {
+          console.error("Erro ao salvar paciente:", error);
+          showAdminFeedback('Erro ao salvar paciente: ' + error.message, 'danger');
+        }
+      });
+      
+      // Máscara de telefone no modal de paciente
+      const phoneInput = form.querySelector('[name="phone"]');
+      if (phoneInput) {
+        phoneInput.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.substring(0, 11);
+          
+          if (value.length <= 2) {
+            e.target.value = value;
+          } else if (value.length <= 6) {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2)}`;
+          } else if (value.length <= 10) {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 6)}-${value.substring(6)}`;
+          } else {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 7)}-${value.substring(7)}`;
+          }
+        });
+      }
+      
+      console.log("Modal de paciente configurado");
+    }
+    }
+    
+    function handlePatientAction(button) {
+      const action = button.dataset.patientAction;
+      const patientId = button.dataset.patientId;
+      
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (!patient) {
+          showAdminFeedback('Paciente não encontrado.', 'danger');
+          return;
+        }
+        
+        switch (action) {
+          case 'edit':
+            // Abrir modal de edição
+            openPatientModal(patientId);
+            break;
+            
+          case 'delete':
+            // Excluir diretamente sem popup
+            // Verificar se tem agendamentos ativos
+            const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+            const activeAppointments = appointments.filter(app => 
+              app.clientEmail === patient.email && app.status !== 'cancelled'
+            );
+            
+            if (activeAppointments.length > 0) {
+              showAdminFeedback(`Não é possível excluir ${patient.name}. Possui ${activeAppointments.length} agendamento(s) ativo(s).`, 'warning');
+              return;
+            }
+            
+            // Remover paciente
+            const filteredPatients = patients.filter(p => p.id !== patientId);
+            localStorage.setItem('agenda_facil_patients', JSON.stringify(filteredPatients));
+            renderPatientsList();
+            showAdminFeedback(`${patient.name} excluído!`, 'info');
+            console.log("Paciente excluído:", patient.name);
+            break;
+        }
+        
+      } catch (error) {
+        console.error("Erro ao processar ação do paciente:", error);
+        showAdminFeedback('Erro ao processar ação. Tente novamente.', 'danger');
+      }
+    }
+    
+    // Variável para armazenar ID do agendamento sendo editado
+    let currentEditAppointmentId = null;
+    
+    function openEditAppointmentModal(appointmentId) {
+      console.log("Abrindo modal de edição para:", appointmentId);
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(app => app.id === appointmentId);
+        
+        if (!appointment) {
+          showAdminFeedback('Agendamento não encontrado.', 'danger');
+          return;
+        }
+        
+        currentEditAppointmentId = appointmentId;
+        
+        // Preencher campos do modal
+        document.getElementById('edit-client-name').value = appointment.clientName || '';
+        document.getElementById('edit-client-email').value = appointment.clientEmail || '';
+        document.getElementById('edit-client-phone').value = appointment.clientPhone || '';
+        document.getElementById('edit-appointment-date').value = appointment.date || '';
+        document.getElementById('edit-appointment-time').value = appointment.time || '';
+        document.getElementById('edit-appointment-notes').value = appointment.notes || '';
+        
+        // Mostrar modal
+        const modal = document.getElementById('editAppointmentModal');
+        if (modal && typeof bootstrap !== 'undefined') {
+          const bootstrapModal = new bootstrap.Modal(modal);
+          bootstrapModal.show();
+        }
+        
+        console.log("Modal de edição aberto");
+        
+      } catch (error) {
+        console.error("Erro ao abrir modal de edição:", error);
+        showAdminFeedback('Erro ao abrir edição: ' + error.message, 'danger');
+      }
+    }
+    
+    // Configurar formulário de edição de agendamento
+    function setupEditAppointmentForm() {
+      const editForm = document.getElementById('edit-appointment-form');
+      if (!editForm) {
+        console.warn("Formulário de edição não encontrado");
+        return;
+      }
+      
+      editForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Salvando edição do agendamento:", currentEditAppointmentId);
+        
+        if (!currentEditAppointmentId) {
+          showAdminFeedback('Erro: ID do agendamento não encontrado.', 'danger');
+          return;
+        }
+        
+        try {
+          const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+          const appointmentIndex = appointments.findIndex(app => app.id === currentEditAppointmentId);
+          
+          if (appointmentIndex === -1) {
+            showAdminFeedback('Agendamento não encontrado.', 'danger');
+            return;
+          }
+          
+          const appointment = appointments[appointmentIndex];
+          const oldDate = appointment.date;
+          const oldTime = appointment.time;
+          
+          // Atualizar dados
+          appointment.clientPhone = document.getElementById('edit-client-phone').value.trim();
+          appointment.date = document.getElementById('edit-appointment-date').value;
+          appointment.time = document.getElementById('edit-appointment-time').value;
+          appointment.notes = document.getElementById('edit-appointment-notes').value.trim();
+          appointment.updatedAt = new Date().toISOString();
+          
+          // Verificar se data/hora mudaram (reagendamento)
+          if (appointment.date !== oldDate || appointment.time !== oldTime) {
+            console.log("Data/hora alteradas - processando reagendamento");
+            
+            // Liberar slot antigo
+            if (appointment.slotId) {
+              const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+              const oldSlot = slots.find(s => s.id === appointment.slotId);
+              if (oldSlot) {
+                oldSlot.isBooked = false;
+                console.log("Slot antigo liberado");
+              }
+              
+              // Criar novo slot se não existir
+              let newSlot = slots.find(s => 
+                s.date === appointment.date && 
+                s.time === appointment.time && 
+                s.service === appointment.service &&
+                !s.isBooked
+              );
+              
+              if (!newSlot) {
+                // Criar novo slot
+                newSlot = {
+                  id: 'edit_slot_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                  date: appointment.date,
+                  time: appointment.time,
+                  label: 'Horário editado',
+                  service: appointment.service,
+                  isBooked: true,
+                  createdAt: new Date().toISOString()
+                };
+                slots.push(newSlot);
+                console.log("Novo slot criado para reagendamento");
+              } else {
+                newSlot.isBooked = true;
+                console.log("Slot existente reservado");
+              }
+              
+              appointment.slotId = newSlot.id;
+              appointment.slotLabel = newSlot.label;
+              
+              localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+            }
+          }
+          
+          // Salvar agendamento atualizado
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          // Atualizar paciente se necessário
+          if (appointment.clientPhone) {
+            const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+            const patient = patients.find(p => p.email === appointment.clientEmail);
+            if (patient && patient.phone !== appointment.clientPhone) {
+              patient.phone = appointment.clientPhone;
+              patient.updatedAt = new Date().toISOString();
+              localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+              console.log("Telefone do paciente atualizado");
+            }
+          }
+          
+          // Fechar modal
+          const modal = document.getElementById('editAppointmentModal');
+          if (modal && typeof bootstrap !== 'undefined') {
+            const bootstrapModal = bootstrap.Modal.getInstance(modal);
+            if (bootstrapModal) {
+              bootstrapModal.hide();
+            }
+          }
+          
+          // Atualizar listas
+          renderAdminAppointments();
+          renderPatientsList();
+          
+          showAdminFeedback(`Agendamento de ${appointment.clientName} atualizado!`, 'success');
+          
+          console.log("Agendamento editado com sucesso");
+          currentEditAppointmentId = null;
+          
+        } catch (error) {
+          console.error("Erro ao salvar edição:", error);
+          showAdminFeedback('Erro ao salvar edição: ' + error.message, 'danger');
+        }
+      });
+      
+      // Máscara de telefone no modal de edição
+      const editPhoneInput = document.getElementById('edit-client-phone');
+      if (editPhoneInput) {
+        editPhoneInput.addEventListener('input', function(e) {
+          let value = e.target.value.replace(/\D/g, '');
+          value = value.substring(0, 11);
+          
+          if (value.length <= 2) {
+            e.target.value = value;
+          } else if (value.length <= 6) {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2)}`;
+          } else if (value.length <= 10) {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 6)}-${value.substring(6)}`;
+          } else {
+            e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 7)}-${value.substring(7)}`;
+          }
+        });
+      }
+      
+      console.log("Formulário de edição configurado");
+    }
+    
+    // Variável para armazenar o ID do slot a ser removido
+    let slotToRemoveId = null;
+    
+    // Função global para remover slot (direto, sem confirmação)
+    window.removeSlot = function(slotId) {
+      try {
+        console.log("Removendo slot:", slotId);
+        
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const slotToRemove = slots.find(slot => slot.id === slotId);
+        
+        if (!slotToRemove) {
+          showSlotFeedback('Horário não encontrado.', 'danger');
+          return;
+        }
+        
+        // Cancelar agendamento relacionado se necessário
+        if (slotToRemove.isBooked) {
+          cancelRelatedAppointment(slotId);
+          console.log("Agendamento relacionado cancelado");
+        }
+        
+        // Remover slot
+        const filteredSlots = slots.filter(slot => slot.id !== slotId);
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(filteredSlots));
+        
+        // Atualizar lista
+        updateSlotsList();
+        
+        // Mostrar feedback
+        const statusText = slotToRemove.isBooked ? ' (e agendamento cancelado)' : '';
+        showSlotFeedback(`Horário removido${statusText}: ${formatDate(slotToRemove.date)} às ${slotToRemove.time}`, 'success');
+        
+        console.log("Slot removido com sucesso");
+        
+      } catch (error) {
+        console.error("Erro ao remover slot:", error);
+        showSlotFeedback('Erro ao remover horário: ' + error.message, 'danger');
+      }
+    };
+    
+    // Configurar botão de confirmação do modal
+    document.getElementById('confirmRemoveSlot').addEventListener('click', function() {
+      if (!slotToRemoveId) return;
+      
+      try {
+        console.log("Removendo slot:", slotToRemoveId);
+        
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const slotToRemove = slots.find(slot => slot.id === slotToRemoveId);
+        
+        if (!slotToRemove) {
+          alert('Horário não encontrado.');
+          return;
+        }
+        
+        // Cancelar agendamento relacionado se necessário
+        if (slotToRemove.isBooked) {
+          cancelRelatedAppointment(slotToRemoveId);
+        }
+        
+        // Remover slot
+        const filteredSlots = slots.filter(slot => slot.id !== slotToRemoveId);
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(filteredSlots));
+        
+        // Fechar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('removeSlotModal'));
+        modal.hide();
+        
+        // Atualizar lista
+        updateSlotsList();
+        
+        // Mostrar feedback
+        showSlotFeedback(`Horário removido com sucesso: ${formatDate(slotToRemove.date)} às ${slotToRemove.time}`, 'success');
+        
+        console.log("Slot removido com sucesso");
+        
+        // Limpar variável
+        slotToRemoveId = null;
+        
+      } catch (error) {
+        console.error("Erro ao remover slot:", error);
+        alert('Erro ao remover horário: ' + error.message);
+      }
+    });
+    
+    // Função global para liberar slot (direto, sem confirmação)
+    window.releaseSlot = function(slotId) {
+      try {
+        console.log("Liberando slot:", slotId);
+        
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const slot = slots.find(s => s.id === slotId);
+        
+        if (!slot) {
+          showSlotFeedback('Horário não encontrado.', 'danger');
+          return;
+        }
+        
+        if (!slot.isBooked) {
+          showSlotFeedback('Este horário já está disponível.', 'warning');
+          return;
+        }
+        
+        // Cancelar agendamento relacionado
+        cancelRelatedAppointment(slotId);
+        
+        // Liberar slot
+        slot.isBooked = false;
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        
+        // Atualizar lista
+        updateSlotsList();
+        
+        // Mostrar feedback
+        showSlotFeedback(`Horário liberado: ${formatDate(slot.date)} às ${slot.time}`, 'info');
+        
+        console.log("Slot liberado com sucesso");
+        
+      } catch (error) {
+        console.error("Erro ao liberar slot:", error);
+        showSlotFeedback('Erro ao liberar horário: ' + error.message, 'danger');
+      }
+    };
+    
+    // Função para cancelar agendamento relacionado ao slot
+    function cancelRelatedAppointment(slotId) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(app => app.slotId === slotId);
+        
+        if (appointment) {
+          console.log("Cancelando agendamento relacionado:", appointment.id);
+          appointment.status = 'cancelled';
+          appointment.cancelledAt = new Date().toISOString();
+          appointment.cancelReason = 'Horário removido pelo administrador';
+          
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          console.log("Agendamento cancelado automaticamente");
+        }
+      } catch (error) {
+        console.error("Erro ao cancelar agendamento relacionado:", error);
+      }
+    }
+    
+    // Função para mostrar feedback visual
+    function showSlotFeedback(message, type) {
+      // Remover feedbacks anteriores
+      const existingFeedback = document.querySelector('.slot-feedback');
+      if (existingFeedback) {
+        existingFeedback.remove();
+      }
+      
+      // Criar novo feedback
+      const feedback = document.createElement('div');
+      feedback.className = `alert alert-${type} slot-feedback mt-3`;
+      feedback.innerHTML = `
+        <div class="d-flex align-items-center">
+          <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'info' ? 'info-circle' : 'exclamation-triangle'} me-2"></i>
+          ${message}
+        </div>
+      `;
+      
+      // Adicionar após a lista de slots
+      const slotList = document.getElementById('slot-list');
+      if (slotList && slotList.parentNode) {
+        slotList.parentNode.insertBefore(feedback, slotList.nextSibling);
+      }
+      
+      // Remover após 5 segundos
+      setTimeout(() => {
+        feedback.remove();
+      }, 5000);
+    }
+  </script>
+  
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+

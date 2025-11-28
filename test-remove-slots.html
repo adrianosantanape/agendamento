@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Remoção de Horários</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste de Remoção de Horários</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <h3>Criar Horários de Teste</h3>
+        <button id="create-test-slots" class="btn btn-primary mb-3">Criar 5 Horários de Teste</button>
+        <button id="create-booked-slot" class="btn btn-warning mb-3">Criar Horário Reservado</button>
+        <div id="create-result" class="mb-3"></div>
+      </div>
+      
+      <div class="col-md-6">
+        <h3>Ações</h3>
+        <button id="refresh-list" class="btn btn-info mb-2">Atualizar Lista</button>
+        <button id="clear-all" class="btn btn-danger mb-2">Limpar Todos</button>
+        <a href="admin.html" class="btn btn-success mb-2">Ir para Admin</a>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-12">
+        <h3>Horários Cadastrados</h3>
+        <div id="slots-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('create-test-slots').addEventListener('click', function() {
+      const testSlots = [];
+      const today = new Date();
+      
+      for (let i = 1; i <= 5; i++) {
+        const date = new Date(today);
+        date.setDate(date.getDate() + i);
+        
+        const slot = {
+          id: 'test_slot_' + i + '_' + Date.now(),
+          date: date.toISOString().split('T')[0],
+          time: `${8 + i}:00`,
+          label: `Teste ${i}`,
+          service: i % 2 === 0 ? 'exame' : 'consulta',
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        };
+        
+        testSlots.push(slot);
+      }
+      
+      try {
+        const existingSlots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const allSlots = [...existingSlots, ...testSlots];
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(allSlots));
+        
+        document.getElementById('create-result').innerHTML = 
+          `<div class="alert alert-success">5 horários de teste criados!</div>`;
+        
+        refreshList();
+      } catch (error) {
+        document.getElementById('create-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    document.getElementById('create-booked-slot').addEventListener('click', function() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      
+      const slot = {
+        id: 'booked_slot_' + Date.now(),
+        date: tomorrow.toISOString().split('T')[0],
+        time: '15:00',
+        label: 'Horário Reservado (Teste)',
+        service: 'consulta',
+        isBooked: true,
+        createdAt: new Date().toISOString()
+      };
+      
+      const appointment = {
+        id: 'test_appointment_' + Date.now(),
+        code: 'TEST123',
+        clientName: 'Cliente Teste',
+        clientEmail: 'teste@cliente.com',
+        clientPhone: '(11) 99999-9999',
+        service: 'consulta',
+        slotId: slot.id,
+        slotLabel: slot.label,
+        date: slot.date,
+        time: slot.time,
+        notes: 'Agendamento de teste',
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      
+      try {
+        const existingSlots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const existingAppointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        existingSlots.push(slot);
+        existingAppointments.push(appointment);
+        
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(existingSlots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(existingAppointments));
+        
+        document.getElementById('create-result').innerHTML = 
+          `<div class="alert alert-warning">Horário reservado criado! (com agendamento)</div>`;
+        
+        refreshList();
+      } catch (error) {
+        document.getElementById('create-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    document.getElementById('refresh-list').addEventListener('click', refreshList);
+    
+    document.getElementById('clear-all').addEventListener('click', function() {
+      if (confirm('Remover todos os horários e agendamentos?')) {
+        localStorage.removeItem('agenda_facil_slots');
+        localStorage.removeItem('agenda_facil_appointments');
+        refreshList();
+      }
+    });
+    
+    function refreshList() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const slotsList = document.getElementById('slots-list');
+        
+        if (slots.length === 0) {
+          slotsList.innerHTML = '<div class="alert alert-info">Nenhum horário cadastrado</div>';
+          return;
+        }
+        
+        // Ordenar por data e hora
+        slots.sort((a, b) => {
+          const dateA = new Date(`${a.date}T${a.time}`);
+          const dateB = new Date(`${b.date}T${b.time}`);
+          return dateA - dateB;
+        });
+        
+        slotsList.innerHTML = `
+          <div class="alert alert-primary">
+            <strong>Total:</strong> ${slots.length} horários | 
+            <strong>Disponíveis:</strong> ${slots.filter(s => !s.isBooked).length} | 
+            <strong>Reservados:</strong> ${slots.filter(s => s.isBooked).length}
+          </div>
+          ${slots.map(slot => {
+            const relatedAppointment = appointments.find(app => app.slotId === slot.id);
+            
+            return `
+              <div class="card mb-2 ${slot.isBooked ? 'border-warning' : 'border-success'}">
+                <div class="card-body py-2">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                      <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong>${slot.label || 'Horário disponível'}</strong>
+                        <span class="badge ${slot.isBooked ? 'bg-warning' : 'bg-success'}">
+                          ${slot.isBooked ? 'Reservado' : 'Disponível'}
+                        </span>
+                      </div>
+                      <small class="text-muted">
+                        <i class="bi bi-calendar3"></i> ${formatDate(slot.date)} • 
+                        <i class="bi bi-clock"></i> ${slot.time} • 
+                        <i class="bi bi-heart-pulse"></i> ${slot.service}
+                      </small>
+                      ${relatedAppointment ? `
+                        <br><small class="text-warning">
+                          <i class="bi bi-person"></i> ${relatedAppointment.clientName} 
+                          (${relatedAppointment.clientEmail})
+                        </small>
+                      ` : ''}
+                    </div>
+                    <div class="d-flex gap-1">
+                      <button class="btn btn-sm btn-outline-danger" onclick="testRemoveSlot('${slot.id}')">
+                        <i class="bi bi-trash"></i> Remover
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        
+      } catch (error) {
+        console.error('Erro ao listar slots:', error);
+        document.getElementById('slots-list').innerHTML = 
+          `<div class="alert alert-danger">Erro ao carregar: ${error.message}</div>`;
+      }
+    }
+    
+    function testRemoveSlot(slotId) {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const slot = slots.find(s => s.id === slotId);
+        
+        if (!slot) {
+          alert('Slot não encontrado!');
+          return;
+        }
+        
+        let confirmMessage = `Remover horário: ${formatDate(slot.date)} às ${slot.time}?`;
+        
+        if (slot.isBooked) {
+          confirmMessage += '\n\nATENÇÃO: Este horário está reservado!\nO agendamento será cancelado automaticamente.';
+        }
+        
+        if (confirm(confirmMessage)) {
+          // Cancelar agendamento se necessário
+          if (slot.isBooked) {
+            const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+            const appointment = appointments.find(app => app.slotId === slotId);
+            
+            if (appointment) {
+              appointment.status = 'cancelled';
+              appointment.cancelledAt = new Date().toISOString();
+              appointment.cancelReason = 'Horário removido pelo administrador';
+              localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+            }
+          }
+          
+          // Remover slot
+          const filteredSlots = slots.filter(s => s.id !== slotId);
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(filteredSlots));
+          
+          alert('Horário removido com sucesso!');
+          refreshList();
+        }
+        
+      } catch (error) {
+        alert('Erro ao remover: ' + error.message);
+      }
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    // Carregar lista inicial
+    refreshList();
+  </script>
+</body>
+</html>

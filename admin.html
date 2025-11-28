@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo - Agenda Fácil</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="admin">
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">Agenda Fácil</a>
+      <button class="btn btn-outline-danger d-none" id="admin-logout">Sair</button>
+    </div>
+  </nav>
+
+  <main class="admin-main">
+    <!-- LOGIN SECTION -->
+    <section id="admin-login-section" class="admin-login-container">
+      <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-80">
+          <div class="col-xl-6 col-lg-7 col-md-8 col-sm-10">
+            <div class="card admin-login-card shadow-lg border-0">
+              <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                  <div class="admin-login-icon mb-3">
+                    <i class="bi bi-shield-lock"></i>
+                  </div>
+                  <h1 class="h4 fw-semibold mb-2">Painel Administrativo</h1>
+                  <p class="text-muted small mb-0">Entre com suas credenciais de acesso</p>
+                </div>
+                
+                <form id="admin-login-form">
+                  <div class="mb-3">
+                    <label class="form-label fw-medium">
+                      <i class="bi bi-envelope text-muted me-1"></i>
+                      E-mail
+                    </label>
+                    <input type="email" class="form-control form-control-modern" name="email" placeholder="admin@agendafacil.com" required>
+                  </div>
+                  <div class="mb-4">
+                    <label class="form-label fw-medium">
+                      <i class="bi bi-key text-muted me-1"></i>
+                      Senha
+                    </label>
+                    <input type="password" class="form-control form-control-modern" name="password" placeholder="admin123" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-modern w-100 py-3">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    Entrar no Painel
+                  </button>
+                </form>
+                
+                <div class="alert alert-info border-0 bg-info bg-opacity-10 mt-4 mb-0">
+                  <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle text-info me-2"></i>
+                    <div>
+                      <strong class="small">Credenciais:</strong>
+                      <code class="small">admin@agendafacil.com / admin123</code>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="admin-dashboard-section" class="d-none">
+      <div class="container mt-4">
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <h3 class="h5">Bem-vindo, Admin!</h3>
+                <p class="text-muted">Painel administrativo funcionando</p>
+                
+                <div class="mt-3">
+                  <h6>Resumo</h6>
+                  <ul class="list-unstyled" id="admin-summary">
+                    <li class="d-flex justify-content-between"><span>Pendentes</span> <strong id="pending-count">0</strong></li>
+                    <li class="d-flex justify-content-between"><span>Confirmados</span> <strong id="confirmed-count">0</strong></li>
+                    <li class="d-flex justify-content-between"><span>Cancelados</span> <strong id="cancelled-count">0</strong></li>
+                  </ul>
+                </div>
+                
+                <hr class="my-3">
+                
+                <div class="mt-3">
+                  <h6>Top 5 Pacientes</h6>
+                  <p class="small text-muted mb-2">Mais agendamentos</p>
+                  <div id="top-patients-list">
+                    <div class="text-center text-muted small py-2">
+                      <i class="bi bi-people"></i> Carregando...
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Formulário de Horários -->
+            <div class="card dashboard-card mt-3">
+              <div class="card-body">
+                <h5>Liberar novos horários</h5>
+                <form id="slot-form">
+                  <div class="mb-2">
+                    <label class="form-label">Serviço</label>
+                    <select class="form-select" name="slotService" required>
+                      <option value="">Selecione</option>
+                      <option value="consulta">Consulta</option>
+                      <option value="exame">Exame</option>
+                    </select>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">Data</label>
+                    <input type="date" class="form-control" name="slotDate" required>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">Hora</label>
+                    <input type="time" class="form-control" name="slotTime" required>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Descrição (opcional)</label>
+                    <input type="text" class="form-control" name="slotLabel" placeholder="Ex: Consulta inicial">
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">Adicionar horário</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          
+          <div class="col-lg-8">
+            <!-- Agendamentos -->
+            <div class="card dashboard-card">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 class="h5 mb-0">Agendamentos</h3>
+                  <div class="d-flex gap-2">
+                    <input type="date" class="form-control form-control-sm" id="date-filter" title="Filtrar por data">
+                    <button class="btn btn-sm btn-outline-secondary" id="clear-date-filter" title="Mostrar todos">
+                      <i class="bi bi-x"></i>
+                    </button>
+                    <input type="search" class="form-control form-control-sm" id="admin-search" placeholder="Buscar..." style="min-width: 150px;">
+                  </div>
+                </div>
+                
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted" id="filter-info">Mostrando todos os agendamentos</small>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-sm btn-outline-primary" id="today-filter">Hoje</button>
+                      <button class="btn btn-sm btn-outline-info" id="tomorrow-filter">Amanhã</button>
+                      <button class="btn btn-sm btn-outline-secondary" id="week-filter">Esta Semana</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <h4 class="h6 mb-0">Consultas</h4>
+                      <span class="badge bg-light" id="consultas-count">0</span>
+                    </div>
+                    <div id="admin-appointments-consulta"></div>
+                    <!-- Paginação Consultas -->
+                    <nav class="mt-2 d-none" id="consultas-pagination">
+                      <ul class="pagination pagination-sm justify-content-center">
+                        <li class="page-item">
+                          <button class="page-link" onclick="changeConsultasPage(-1)">‹</button>
+                        </li>
+                        <li class="page-item">
+                          <span class="page-link" id="consultas-page-info">1 de 1</span>
+                        </li>
+                        <li class="page-item">
+                          <button class="page-link" onclick="changeConsultasPage(1)">›</button>
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <h4 class="h6 mb-0">Exames</h4>
+                      <span class="badge bg-light" id="exames-count">0</span>
+                    </div>
+                    <div id="admin-appointments-exame"></div>
+                    <!-- Paginação Exames -->
+                    <nav class="mt-2 d-none" id="exames-pagination">
+                      <ul class="pagination pagination-sm justify-content-center">
+                        <li class="page-item">
+                          <button class="page-link" onclick="changeExamesPage(-1)">‹</button>
+                        </li>
+                        <li class="page-item">
+                          <span class="page-link" id="exames-page-info">1 de 1</span>
+                        </li>
+                        <li class="page-item">
+                          <button class="page-link" onclick="changeExamesPage(1)">›</button>
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+                </div>
+                
+                <p class="text-center text-muted small mt-3 d-none" id="admin-empty">Nenhum agendamento cadastrado.</p>
+              </div>
+            </div>
+            
+            <!-- Pacientes -->
+            <div class="card dashboard-card mt-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 class="h5 mb-0">Pacientes</h3>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light" id="patient-count">0 pacientes</span>
+                    <button class="btn btn-primary btn-sm" onclick="openNewPatientModal()" title="Cadastrar novo paciente">
+                      <i class="bi bi-plus-circle"></i> Novo Paciente
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="mb-3">
+                  <input type="search" class="form-control" id="patient-search" placeholder="Buscar paciente...">
+                </div>
+                
+                <div id="patient-list"></div>
+                <p class="text-center text-muted small mt-3 d-none" id="patient-empty">Nenhum paciente cadastrado.</p>
+                
+                <!-- Paginação Pacientes -->
+                <nav class="mt-3 d-none" id="patients-pagination">
+                  <ul class="pagination pagination-sm justify-content-center">
+                    <li class="page-item">
+                      <button class="page-link" onclick="changePatientsPage(-1)">‹</button>
+                    </li>
+                    <li class="page-item">
+                      <span class="page-link" id="patients-page-info">1 de 1</span>
+                    </li>
+                    <li class="page-item">
+                      <button class="page-link" onclick="changePatientsPage(1)">›</button>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+            
+            <!-- Histórico por Data -->
+            <div class="card dashboard-card mt-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 class="h5 mb-0">Histórico por Data</h3>
+                  <button class="btn btn-sm btn-outline-info" id="show-date-history">
+                    <i class="bi bi-calendar-range"></i> Ver Histórico
+                  </button>
+                </div>
+                <div id="date-history-summary" class="d-none">
+                  <div class="row text-center mb-3">
+                    <div class="col-3">
+                      <div class="card bg-primary bg-opacity-10">
+                        <div class="card-body py-2">
+                          <h6 class="text-primary mb-0" id="history-total">0</h6>
+                          <small>Total</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="card bg-success bg-opacity-10">
+                        <div class="card-body py-2">
+                          <h6 class="text-success mb-0" id="history-confirmed">0</h6>
+                          <small>Confirmados</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="card bg-warning bg-opacity-10">
+                        <div class="card-body py-2">
+                          <h6 class="text-warning mb-0" id="history-pending">0</h6>
+                          <small>Pendentes</small>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-3">
+                      <div class="card bg-danger bg-opacity-10">
+                        <div class="card-body py-2">
+                          <h6 class="text-danger mb-0" id="history-cancelled">0</h6>
+                          <small>Cancelados</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="date-history-list"></div>
+                  
+                  <!-- Controles de Paginação do Histórico -->
+                  <div id="date-history-pagination" class="d-none mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <button class="btn btn-sm btn-outline-secondary" id="date-history-prev" onclick="changeHistoryPage(-1)">
+                        <i class="bi bi-chevron-left"></i> Anterior
+                      </button>
+                      <span class="text-muted" id="date-history-page-info">1 de 1</span>
+                      <button class="btn btn-sm btn-outline-secondary" id="date-history-next" onclick="changeHistoryPage(1)">
+                        Próximo <i class="bi bi-chevron-right"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Horários -->
+            <div class="card dashboard-card mt-3">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h3 class="h5 mb-0">Horários disponibilizados</h3>
+                  <span class="badge bg-light" id="slot-count">0 horários</span>
+                </div>
+                <div id="slot-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Histórico do Cliente -->
+  <div class="modal fade" id="clientHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientHistoryTitle">
+            <i class="bi bi-clock-history me-2"></i>Histórico do Cliente
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="clientHistoryContent">
+          <!-- Conteúdo será inserido aqui -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Edição de Paciente -->
+  <div class="modal fade" id="editPatientModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="patient-modal-title">
+            <i class="bi bi-person-gear me-2"></i>Editar Paciente
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="edit-patient-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Nome Completo *</label>
+              <input type="text" class="form-control" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-control" name="email" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Telefone *</label>
+              <input type="tel" class="form-control" name="phone" id="patient-phone-input" placeholder="(11) 99999-9999" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Endereço</label>
+              <input type="text" class="form-control" name="address" placeholder="Rua, número, bairro">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observações</label>
+              <textarea class="form-control" name="observations" rows="3" placeholder="Observações sobre o paciente..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="patient-submit-btn">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Edição de Agendamento -->
+  <div class="modal fade" id="editAppointmentModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar-event me-2"></i>Editar Agendamento
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="edit-appointment-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Cliente</label>
+              <input type="text" class="form-control" name="clientName" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" name="clientEmail" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nova Data *</label>
+              <input type="date" class="form-control" name="newDate" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nova Hora *</label>
+              <input type="time" class="form-control" name="newTime" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observações</label>
+              <textarea class="form-control" name="notes" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Reagendar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Calendário para Filtro de Data -->
+  <div class="modal fade" id="datePickerModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar3 me-2"></i>Escolher Data para Filtrar
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Selecione uma data:</label>
+            <input type="date" class="form-control form-control-lg" id="calendar-date-picker">
+          </div>
+          
+          <div class="mb-3">
+            <h6>Datas com Agendamentos:</h6>
+            <div id="available-dates" style="max-height: 200px; overflow-y: auto;">
+              <!-- Datas disponíveis serão inseridas aqui -->
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-6">
+              <button class="btn btn-info w-100" onclick="selectCalendarDate('today')">
+                <i class="bi bi-calendar-day"></i> Hoje
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-success w-100" onclick="selectCalendarDate('tomorrow')">
+                <i class="bi bi-calendar-plus"></i> Amanhã
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="apply-calendar-filter">
+            <i class="bi bi-funnel"></i> Aplicar Filtro
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    console.log("🚀 Admin novo carregado");
+    
+    // Aguardar DOM
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("📋 DOM carregado - inicializando admin");
+      
+      initializeAdmin();
+    });
+    
+    function initializeAdmin() {
+      try {
+        console.log("🔧 Inicializando admin...");
+        
+        // Verificar sessão existente primeiro
+        checkExistingSession();
+        
+        // Configurar login
+        setupLogin();
+        
+        // Configurar logout
+        setupLogout();
+        
+        console.log("✅ Admin inicializado com sucesso");
+        
+      } catch (error) {
+        console.error("❌ Erro ao inicializar admin:", error);
+        showGlobalError("Erro ao carregar painel administrativo: " + error.message);
+      }
+    }
+    
+    function checkExistingSession() {
+      try {
+        const session = sessionStorage.getItem('agenda_admin_session');
+        
+        if (session) {
+          const sessionData = JSON.parse(session);
+          const eightHours = 8 * 60 * 60 * 1000;
+          
+          if (sessionData.email === 'admin@agendafacil.com' && 
+              Date.now() - sessionData.timestamp < eightHours) {
+            
+            console.log("🔑 Sessão válida encontrada, entrando no dashboard");
+            showDashboard();
+            return true;
+          } else {
+            console.log("⏰ Sessão expirada, removendo");
+            sessionStorage.removeItem('agenda_admin_session');
+          }
+        }
+        
+        return false;
+        
+      } catch (error) {
+        console.error("❌ Erro ao verificar sessão:", error);
+        sessionStorage.removeItem('agenda_admin_session');
+        return false;
+      }
+    }
+    
+    function setupLogin() {
+      const form = document.getElementById('admin-login-form');
+      
+      if (!form) {
+        console.error("❌ Formulário de login não encontrado!");
+        return;
+      }
+      
+      console.log("🔐 Configurando formulário de login");
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("📝 Login submetido");
+        
+        // Limpar erros anteriores
+        const alerts = form.querySelectorAll('.alert');
+        alerts.forEach(alert => alert.remove());
+        
+        // Obter dados
+        const email = form.querySelector('[name="email"]').value.trim().toLowerCase();
+        const password = form.querySelector('[name="password"]').value.trim();
+        
+        console.log("📧 Email:", email);
+        console.log("🔑 Senha:", password ? "fornecida" : "VAZIA");
+        
+        // Validações básicas
+        if (!email) {
+          showLoginError(form, "Por favor, informe o email.");
+          return;
+        }
+        
+        if (!password) {
+          showLoginError(form, "Por favor, informe a senha.");
+          return;
+        }
+        
+        // Verificar credenciais
+        const validEmail = "admin@agendafacil.com";
+        const validPassword = "admin123";
+        
+        console.log("🔍 Validando credenciais...");
+        console.log("Email correto:", email === validEmail);
+        console.log("Senha correta:", password === validPassword);
+        
+        if (email === validEmail && password === validPassword) {
+          console.log("✅ CREDENCIAIS VÁLIDAS - Fazendo login");
+          
+          try {
+            // Criar sessão
+            const sessionData = {
+              email: email,
+              timestamp: Date.now()
+            };
+            
+            sessionStorage.setItem('agenda_admin_session', JSON.stringify(sessionData));
+            console.log("✅ Sessão criada:", sessionData);
+            
+            // Mostrar dashboard
+            showDashboard();
+            
+          } catch (error) {
+            console.error("❌ Erro ao criar sessão:", error);
+            showLoginError(form, "Erro ao processar login: " + error.message);
+          }
+          
+        } else {
+          console.log("❌ CREDENCIAIS INVÁLIDAS");
+          showLoginError(form, "Email ou senha incorretos. Use: admin@agendafacil.com / admin123");
+        }
+      });
+    }
+    
+    function setupLogout() {
+      const logoutBtn = document.getElementById('admin-logout');
+      
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function() {
+          console.log("🚪 Fazendo logout");
+          
+          sessionStorage.removeItem('agenda_admin_session');
+          hideLogin();
+          
+          // Limpar formulário
+          const form = document.getElementById('admin-login-form');
+          if (form) {
+            form.reset();
+            const alerts = form.querySelectorAll('.alert');
+            alerts.forEach(alert => alert.remove());
+          }
+          
+          console.log("✅ Logout realizado");
+        });
+      }
+    }
+    
+    function showDashboard() {
+      console.log("📊 Exibindo dashboard");
+      
+      const loginSection = document.getElementById('admin-login-section');
+      const dashboardSection = document.getElementById('admin-dashboard-section');
+      const logoutBtn = document.getElementById('admin-logout');
+      
+      if (loginSection) {
+        loginSection.classList.add('d-none');
+        console.log("✅ Login escondido");
+      }
+      
+      if (dashboardSection) {
+        dashboardSection.classList.remove('d-none');
+        console.log("✅ Dashboard exibido");
+      }
+      
+      if (logoutBtn) {
+        logoutBtn.classList.remove('d-none');
+        console.log("✅ Botão logout exibido");
+      }
+      
+      // Carregar dados do dashboard
+      loadDashboardData();
+    }
+    
+    function hideLogin() {
+      console.log("🔐 Exibindo login");
+      
+      const loginSection = document.getElementById('admin-login-section');
+      const dashboardSection = document.getElementById('admin-dashboard-section');
+      const logoutBtn = document.getElementById('admin-logout');
+      
+      if (loginSection) {
+        loginSection.classList.remove('d-none');
+      }
+      
+      if (dashboardSection) {
+        dashboardSection.classList.add('d-none');
+      }
+      
+      if (logoutBtn) {
+        logoutBtn.classList.add('d-none');
+      }
+    }
+    
+    function loadDashboardData() {
+      console.log("📊 Carregando dados do dashboard");
+      
+      try {
+        // Carregar agendamentos
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        
+        console.log("📋 Dados carregados:", {
+          appointments: appointments.length,
+          patients: patients.length,
+          slots: slots.length
+        });
+        
+        // Atualizar resumo
+        updateSummary(appointments);
+        
+        // Renderizar Top 5 pacientes
+        renderTopPatients(appointments, patients);
+        
+        // Renderizar listas
+        renderAppointments(appointments);
+        renderPatients(patients);
+        renderSlots(slots);
+        
+        // Configurar busca e filtros
+        setupSearch();
+        setupDateFilters();
+        
+        // Configurar formulário de slots
+        setupSlotForm();
+        
+        // Configurar modais
+        setupModals();
+        
+        // Configurar histórico por data
+        setupDateHistory();
+        
+        // Configurar modal de calendário
+        setupCalendarModal();
+        
+        console.log("✅ Dashboard carregado com sucesso");
+        
+      } catch (error) {
+        console.error("❌ Erro ao carregar dashboard:", error);
+        showGlobalError("Erro ao carregar dados: " + error.message);
+      }
+    }
+    
+    function updateSummary(appointments) {
+      const pending = appointments.filter(a => a.status === 'pending').length;
+      const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+      const cancelled = appointments.filter(a => a.status === 'cancelled').length;
+      
+      document.getElementById('pending-count').textContent = pending;
+      document.getElementById('confirmed-count').textContent = confirmed;
+      document.getElementById('cancelled-count').textContent = cancelled;
+      
+      console.log("📊 Resumo atualizado:", { pending, confirmed, cancelled });
+    }
+    
+    function renderTopPatients(appointments, patients) {
+      try {
+        console.log("🏆 Renderizando Top 5 pacientes...");
+        
+        // Calcular estatísticas por email
+        const patientStats = {};
+        
+        appointments.forEach(appointment => {
+          const email = appointment.clientEmail;
+          if (!email) return;
+          
+          if (!patientStats[email]) {
+            // Buscar dados do paciente
+            const patient = patients.find(p => p.email === email);
+            patientStats[email] = {
+              email: email,
+              name: patient ? patient.name : appointment.clientName,
+              total: 0,
+              confirmed: 0,
+              cancelled: 0,
+              rescheduled: 0
+            };
+          }
+          
+          patientStats[email].total++;
+          
+          if (appointment.status === 'confirmed') {
+            patientStats[email].confirmed++;
+          } else if (appointment.status === 'cancelled') {
+            patientStats[email].cancelled++;
+          }
+          
+          // Contar reagendamentos (somar todos os contadores)
+          if (appointment.rescheduleCount && appointment.rescheduleCount > 0) {
+            patientStats[email].rescheduled += appointment.rescheduleCount;
+          } else if (appointment.rescheduleReason || 
+                     (appointment.updatedAt && 
+                      appointment.updatedAt !== appointment.createdAt && 
+                      appointment.originalDate && 
+                      (appointment.originalDate !== appointment.date || appointment.originalTime !== appointment.time))) {
+            // Fallback para agendamentos antigos sem contador
+            patientStats[email].rescheduled++;
+          }
+        });
+        
+        // Converter para array e ordenar por total de agendamentos
+        const topPatients = Object.values(patientStats)
+          .filter(patient => patient.total > 0)
+          .sort((a, b) => b.total - a.total)
+          .slice(0, 5); // Top 5
+        
+        const topPatientsList = document.getElementById('top-patients-list');
+        
+        if (!topPatientsList) {
+          console.warn("⚠️ Elemento top-patients-list não encontrado");
+          return;
+        }
+        
+        if (topPatients.length === 0) {
+          topPatientsList.innerHTML = `
+            <div class="text-center text-muted small py-2">
+              <i class="bi bi-people"></i> Nenhum dado ainda
+            </div>
+          `;
+          return;
+        }
+        
+        topPatientsList.innerHTML = topPatients.map((patient, index) => {
+          const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+          const successRate = patient.total > 0 ? Math.round((patient.confirmed / patient.total) * 100) : 0;
+          
+          return `
+            <div class="top-patient-item d-flex justify-content-between align-items-center mb-2 p-2 rounded bg-light" 
+                 style="cursor: pointer;"
+                 onclick="showPatientHistoryModal('${patient.email}', '${patient.name}')"
+                 title="Clique para ver histórico completo">
+              <div class="d-flex align-items-center gap-2 flex-grow-1">
+                <span class="fw-bold text-primary">${medal}</span>
+                <div class="flex-grow-1">
+                  <div class="fw-semibold text-truncate" style="max-width: 120px;" title="${patient.name}">
+                    ${patient.name}
+                  </div>
+                  <div class="small text-muted">
+                    ${patient.total} agendamento${patient.total > 1 ? 's' : ''}
+                  </div>
+                  <div class="small">
+                    <span class="badge bg-success bg-opacity-10 text-success me-1" title="Taxa de comparecimento">
+                      ${successRate}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="text-end">
+                <div class="fw-bold text-primary">${patient.total}</div>
+                      <div class="small text-muted">
+                        <span class="text-success" title="Confirmados">✓${patient.confirmed}</span>
+                        ${patient.rescheduled > 0 ? `<span class="text-warning ms-1" title="Reagendados">🔄${patient.rescheduled}</span>` : ''}
+                        ${patient.cancelled > 0 ? `<span class="text-danger ms-1" title="Cancelados">✗${patient.cancelled}</span>` : ''}
+                      </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        console.log("🏆 Top 5 pacientes renderizado:", topPatients.length);
+        
+      } catch (error) {
+        console.error("❌ Erro ao renderizar top pacientes:", error);
+        const topPatientsList = document.getElementById('top-patients-list');
+        if (topPatientsList) {
+          topPatientsList.innerHTML = `
+            <div class="text-center text-muted small py-2">
+              <i class="bi bi-exclamation-triangle"></i> Erro ao carregar
+            </div>
+          `;
+        }
+      }
+    }
+    
+    // Função auxiliar para normalizar data para formato YYYY-MM-DD
+    function normalizeDate(dateValue) {
+      if (!dateValue) return null;
+      
+      try {
+        // Se já está no formato YYYY-MM-DD, retornar
+        if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+          return dateValue;
+        }
+        
+        // Tentar parsear como Date
+        const date = new Date(dateValue);
+        if (isNaN(date.getTime())) {
+          console.warn("⚠️ Data inválida:", dateValue);
+          return null;
+        }
+        
+        // Retornar no formato YYYY-MM-DD
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      } catch (error) {
+        console.error("❌ Erro ao normalizar data:", dateValue, error);
+        return null;
+      }
+    }
+    
+    function renderAppointments(appointments = null) {
+      try {
+        // Se não fornecido, buscar todos os agendamentos
+        if (!appointments) {
+          appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        }
+        
+        // Validar e normalizar agendamentos
+        const validAppointments = appointments.filter(app => {
+          if (!app || !app.date) {
+            console.warn("⚠️ Agendamento sem data:", app);
+            return false;
+          }
+          
+          // Normalizar data do agendamento
+          const normalizedDate = normalizeDate(app.date);
+          if (!normalizedDate) {
+            console.warn("⚠️ Agendamento com data inválida:", app);
+            return false;
+          }
+          
+          // Atualizar data normalizada se necessário
+          if (app.date !== normalizedDate) {
+            app.date = normalizedDate;
+            console.log("🔧 Data normalizada:", app.date, "→", normalizedDate);
+          }
+          
+          return true;
+        });
+        
+        // Salvar agendamentos normalizados de volta ao localStorage
+        if (validAppointments.length !== appointments.length) {
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(validAppointments));
+          console.log("🔧 Agendamentos normalizados e salvos");
+        }
+        
+        // Aplicar filtros
+        let filteredAppointments = validAppointments;
+        
+        // Filtro por data (normalizar a data do filtro também)
+        if (currentDateFilter) {
+          const normalizedFilterDate = normalizeDate(currentDateFilter);
+          if (normalizedFilterDate) {
+            filteredAppointments = filteredAppointments.filter(a => {
+              const appointmentDate = normalizeDate(a.date);
+              return appointmentDate === normalizedFilterDate;
+            });
+            console.log(`📅 Filtro por data ${normalizedFilterDate}:`, filteredAppointments.length, 'de', validAppointments.length, 'agendamentos');
+          } else {
+            console.warn("⚠️ Data do filtro inválida:", currentDateFilter);
+            currentDateFilter = null;
+          }
+        }
+        
+        // Filtro por busca
+        if (currentSearchFilter) {
+          const searchLower = currentSearchFilter.toLowerCase();
+          filteredAppointments = filteredAppointments.filter(a => 
+            (a.clientName && a.clientName.toLowerCase().includes(searchLower)) ||
+            (a.clientEmail && a.clientEmail.toLowerCase().includes(searchLower)) ||
+            (a.service && a.service.toLowerCase().includes(searchLower)) ||
+            (a.clientPhone && a.clientPhone.includes(searchLower))
+          );
+          console.log(`🔍 Filtro por busca "${currentSearchFilter}":`, filteredAppointments.length, 'agendamentos');
+        }
+        
+        const consultas = filteredAppointments.filter(a => a.service === 'consulta');
+        const exames = filteredAppointments.filter(a => a.service === 'exame');
+        
+        // Renderizar com paginação
+        renderAppointmentsPaginated(consultas, 'consulta');
+        renderAppointmentsPaginated(exames, 'exame');
+        
+        const emptyMsg = document.getElementById('admin-empty');
+        if (emptyMsg) {
+          emptyMsg.classList.toggle('d-none', filteredAppointments.length > 0);
+        }
+        
+        // Atualizar info do filtro
+        updateFilterInfo(filteredAppointments.length, validAppointments.length);
+        
+        console.log("📋 Agendamentos renderizados:", { 
+          total: validAppointments.length,
+          filtered: filteredAppointments.length,
+          consultas: consultas.length, 
+          exames: exames.length,
+          dateFilter: currentDateFilter || 'nenhum',
+          searchFilter: currentSearchFilter || 'nenhum'
+        });
+        
+      } catch (error) {
+        console.error("❌ Erro ao renderizar agendamentos:", error);
+        showGlobalError("Erro ao carregar agendamentos: " + error.message);
+      }
+    }
+    
+    function renderAppointmentsPaginated(appointments, type) {
+      const currentPage = type === 'consulta' ? currentConsultasPage : currentExamesPage;
+      const totalPages = Math.ceil(appointments.length / itemsPerPage);
+      
+      // Calcular itens da página atual
+      const startIndex = (currentPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pageItems = appointments.slice(startIndex, endIndex);
+      
+      // Renderizar itens
+      const listElement = document.getElementById(`admin-appointments-${type}`);
+      const countElement = document.getElementById(`${type}s-count`);
+      const paginationElement = document.getElementById(`${type}s-pagination`);
+      const pageInfoElement = document.getElementById(`${type}s-page-info`);
+      
+      if (listElement) {
+        listElement.innerHTML = renderAppointmentCards(pageItems);
+      }
+      
+      if (countElement) {
+        countElement.textContent = `${appointments.length} ${type}s`;
+      }
+      
+      // Mostrar/esconder paginação
+      if (paginationElement) {
+        if (totalPages > 1) {
+          paginationElement.classList.remove('d-none');
+          if (pageInfoElement) {
+            pageInfoElement.textContent = `${currentPage} de ${totalPages}`;
+          }
+        } else {
+          paginationElement.classList.add('d-none');
+        }
+      }
+      
+      console.log(`📄 ${type} paginado:`, {
+        total: appointments.length,
+        page: currentPage,
+        totalPages,
+        showing: pageItems.length
+      });
+    }
+    
+    function renderAppointmentCards(appointments) {
+      if (appointments.length === 0) {
+        return '<div class="text-center text-muted py-3"><small>Nenhum agendamento</small></div>';
+      }
+      
+      return appointments.map(app => `
+        <div class="card mb-2 border-0 shadow-sm">
+          <div class="card-body py-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <h6 class="mb-1">
+                  <strong>${app.clientName}</strong>
+                  <span class="badge bg-${getStatusColor(app.status)} ms-2 small">
+                    ${getStatusLabel(app.status)}
+                  </span>
+                </h6>
+                <p class="mb-0 text-muted small">${app.clientEmail}</p>
+                <p class="mb-0 text-muted small">${formatDate(app.date)} • ${app.time}</p>
+              </div>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-success" onclick="confirmAppointment('${app.id}')" title="Confirmar agendamento">
+                  <i class="bi bi-check"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary" onclick="editAppointment('${app.id}')" title="Reagendar">
+                  <i class="bi bi-calendar-event"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteAppointment('${app.id}')" title="Excluir agendamento">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    function renderPatients(patients) {
+      const patientList = document.getElementById('patient-list');
+      const patientCount = document.getElementById('patient-count');
+      const patientEmpty = document.getElementById('patient-empty');
+      const paginationElement = document.getElementById('patients-pagination');
+      const pageInfoElement = document.getElementById('patients-page-info');
+      
+      if (patientCount) {
+        patientCount.textContent = `${patients.length} pacientes`;
+      }
+      
+      if (patients.length === 0) {
+        if (patientList) patientList.innerHTML = '';
+        if (patientEmpty) patientEmpty.classList.remove('d-none');
+        if (paginationElement) paginationElement.classList.add('d-none');
+        return;
+      }
+      
+      if (patientEmpty) patientEmpty.classList.add('d-none');
+      
+      // Implementar paginação
+      const totalPages = Math.ceil(patients.length / itemsPerPage);
+      const startIndex = (currentPatientsPage - 1) * itemsPerPage;
+      const endIndex = startIndex + itemsPerPage;
+      const pagePatients = patients.slice(startIndex, endIndex);
+      
+      // Mostrar/esconder paginação
+      if (paginationElement) {
+        if (totalPages > 1) {
+          paginationElement.classList.remove('d-none');
+          if (pageInfoElement) {
+            pageInfoElement.textContent = `${currentPatientsPage} de ${totalPages}`;
+          }
+        } else {
+          paginationElement.classList.add('d-none');
+        }
+      }
+      
+      if (patientList) {
+        patientList.innerHTML = pagePatients.map(patient => {
+          const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+          const patientAppointments = appointments.filter(app => app.clientEmail === patient.email);
+          const totalAppointments = patientAppointments.length;
+          
+          return `
+            <div class="card mb-2 border-0 shadow-sm">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div class="flex-grow-1">
+                    <h6 class="mb-1">
+                      <strong>${patient.name}</strong>
+                      ${totalAppointments > 0 ? `
+                        <span class="badge bg-info bg-opacity-10 text-info ms-2 small">
+                          ${totalAppointments} agendamento${totalAppointments > 1 ? 's' : ''}
+                        </span>
+                      ` : ''}
+                    </h6>
+                    <p class="mb-0 text-muted small">
+                      <i class="bi bi-envelope me-1"></i>${patient.email}
+                    </p>
+                    <p class="mb-0 text-muted small">
+                      <i class="bi bi-phone me-1"></i>${patient.phone}
+                    </p>
+                    ${patient.address ? `
+                      <p class="mb-0 text-muted small">
+                        <i class="bi bi-geo-alt me-1"></i>${patient.address}
+                      </p>
+                    ` : ''}
+                  </div>
+                  <div class="d-flex flex-column gap-1">
+                    <button class="btn btn-sm btn-outline-info" onclick="showPatientHistoryModal('${patient.email}', '${patient.name}')" title="Ver histórico completo">
+                      <i class="bi bi-clock-history"></i> Histórico
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="editPatient('${patient.id}')" title="Editar dados do paciente">
+                      <i class="bi bi-pencil"></i> Editar
+                    </button>
+                  </div>
+                </div>
+                ${patient.observations ? `
+                  <div class="mt-2 p-2 bg-light rounded">
+                    <small><strong>Obs:</strong> ${patient.observations}</small>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      console.log("👥 Pacientes renderizados:", {
+        total: patients.length,
+        page: currentPatientsPage,
+        totalPages,
+        showing: pagePatients.length
+      });
+    }
+    
+    function setupDateHistory() {
+      const showHistoryBtn = document.getElementById('show-date-history');
+      
+      if (showHistoryBtn) {
+        showHistoryBtn.addEventListener('click', function() {
+          const historySection = document.getElementById('date-history-summary');
+          
+          if (historySection.classList.contains('d-none')) {
+            // Mostrar histórico - resetar para primeira página
+            currentHistoryPage = 1;
+            historySection.classList.remove('d-none');
+            this.innerHTML = '<i class="bi bi-eye-slash"></i> Ocultar Histórico';
+            
+            // Aguardar um momento para garantir que o DOM está atualizado
+            setTimeout(() => {
+              loadDateHistory();
+            }, 50);
+          } else {
+            // Ocultar histórico
+            historySection.classList.add('d-none');
+            this.innerHTML = '<i class="bi bi-calendar-range"></i> Ver Histórico';
+          }
+        });
+      }
+    }
+    
+    function loadDateHistory() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Agrupar por data (normalizando todas as datas)
+        const dateGroups = {};
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date(Date.now() + 24*60*60*1000).toISOString().split('T')[0];
+        
+        appointments.forEach(app => {
+          if (!app || !app.date) return;
+          
+          // Normalizar data do agendamento
+          const normalizedDate = normalizeDate(app.date);
+          if (!normalizedDate) {
+            console.warn("⚠️ Agendamento com data inválida ignorado no histórico:", app);
+            return;
+          }
+          
+          if (!dateGroups[normalizedDate]) {
+            dateGroups[normalizedDate] = [];
+          }
+          dateGroups[normalizedDate].push(app);
+        });
+        
+        // Ordenar datas (mais recente primeiro)
+        const sortedDates = Object.keys(dateGroups).sort((a, b) => b.localeCompare(a));
+        
+        // Normalizar data do filtro atual para comparação
+        const normalizedCurrentFilter = currentDateFilter ? normalizeDate(currentDateFilter) : null;
+        
+        // Calcular estatísticas da data atual (se filtrada)
+        if (normalizedCurrentFilter && dateGroups[normalizedCurrentFilter]) {
+          const dayAppointments = dateGroups[normalizedCurrentFilter];
+          const total = dayAppointments.length;
+          const confirmed = dayAppointments.filter(a => a.status === 'confirmed').length;
+          const pending = dayAppointments.filter(a => a.status === 'pending').length;
+          const cancelled = dayAppointments.filter(a => a.status === 'cancelled').length;
+          
+          const historyTotal = document.getElementById('history-total');
+          const historyConfirmed = document.getElementById('history-confirmed');
+          const historyPending = document.getElementById('history-pending');
+          const historyCancelled = document.getElementById('history-cancelled');
+          
+          if (historyTotal) historyTotal.textContent = total;
+          if (historyConfirmed) historyConfirmed.textContent = confirmed;
+          if (historyPending) historyPending.textContent = pending;
+          if (historyCancelled) historyCancelled.textContent = cancelled;
+        } else {
+          // Estatísticas gerais
+          const total = appointments.length;
+          const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+          const pending = appointments.filter(a => a.status === 'pending').length;
+          const cancelled = appointments.filter(a => a.status === 'cancelled').length;
+          
+          const historyTotal = document.getElementById('history-total');
+          const historyConfirmed = document.getElementById('history-confirmed');
+          const historyPending = document.getElementById('history-pending');
+          const historyCancelled = document.getElementById('history-cancelled');
+          
+          if (historyTotal) historyTotal.textContent = total;
+          if (historyConfirmed) historyConfirmed.textContent = confirmed;
+          if (historyPending) historyPending.textContent = pending;
+          if (historyCancelled) historyCancelled.textContent = cancelled;
+        }
+        
+        // Renderizar lista de datas com paginação
+        const historyList = document.getElementById('date-history-list');
+        const historyPagination = document.getElementById('date-history-pagination');
+        const historyPageInfo = document.getElementById('date-history-page-info');
+        const historyPrevBtn = document.getElementById('date-history-prev');
+        const historyNextBtn = document.getElementById('date-history-next');
+        
+        if (historyList) {
+          if (sortedDates.length === 0) {
+            historyList.innerHTML = '<div class="text-center text-muted py-3">Nenhum agendamento encontrado</div>';
+            if (historyPagination) historyPagination.classList.add('d-none');
+          } else {
+            // Calcular paginação
+            const totalDates = sortedDates.length;
+            const itemsPerPageHistory = 5; // Fixo: 5 itens por página
+            const totalPages = Math.ceil(totalDates / itemsPerPageHistory);
+            const needsPagination = totalDates > itemsPerPageHistory;
+            
+            console.log("📊 Histórico - Total de datas:", totalDates, "| Itens por página:", itemsPerPageHistory, "| Total de páginas:", totalPages, "| Precisa paginação:", needsPagination);
+            
+            // Garantir que a página atual está dentro dos limites
+            if (currentHistoryPage < 1) currentHistoryPage = 1;
+            if (totalPages > 0 && currentHistoryPage > totalPages) currentHistoryPage = totalPages;
+            
+            // Calcular itens da página atual
+            const startIndex = (currentHistoryPage - 1) * itemsPerPageHistory;
+            const endIndex = startIndex + itemsPerPageHistory;
+            const pageDates = sortedDates.slice(startIndex, endIndex);
+            
+            console.log("📄 Histórico - Página atual:", currentHistoryPage, "| Mostrando:", pageDates.length, "de", totalDates, "| Índices:", startIndex, "-", endIndex);
+            
+            historyList.innerHTML = `
+              <h6 class="mb-3">📅 Agendamentos por Data</h6>
+              ${pageDates.map(date => {
+                const dayAppointments = dateGroups[date];
+                const total = dayAppointments.length;
+                const confirmed = dayAppointments.filter(a => a.status === 'confirmed').length;
+                const pending = dayAppointments.filter(a => a.status === 'pending').length;
+                const cancelled = dayAppointments.filter(a => a.status === 'cancelled').length;
+                
+                const isToday = date === today;
+                const isTomorrow = date === tomorrow;
+                const isSelected = normalizedCurrentFilter === date;
+                
+                return `
+                  <div class="card mb-2 ${isSelected ? 'border-primary bg-primary bg-opacity-10' : ''}">
+                    <div class="card-body py-2">
+                      <div>
+                        <strong>${formatDate(date)}</strong>
+                        ${isToday ? '<span class="badge bg-primary ms-2">Hoje</span>' : ''}
+                        ${isTomorrow ? '<span class="badge bg-info ms-2">Amanhã</span>' : ''}
+                        <br>
+                        <small class="text-muted">
+                          ${total} agendamento${total !== 1 ? 's' : ''} • 
+                          <span class="text-success">✓${confirmed}</span>
+                          <span class="text-warning ms-1">⏳${pending}</span>
+                          <span class="text-danger ms-1">✗${cancelled}</span>
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            `;
+            
+            // Mostrar/esconder controles de paginação
+            // Buscar elementos novamente para garantir que estão acessíveis
+            const historyPaginationFinal = document.getElementById('date-history-pagination');
+            const historyPageInfoFinal = document.getElementById('date-history-page-info');
+            const historyPrevBtnFinal = document.getElementById('date-history-prev');
+            const historyNextBtnFinal = document.getElementById('date-history-next');
+            
+            if (historyPaginationFinal) {
+              // Mostrar paginação se houver mais de 5 datas
+              if (totalDates > 5) {
+                historyPaginationFinal.classList.remove('d-none');
+                console.log("✅ Mostrando controles de paginação do histórico (", totalDates, "> 5)");
+                
+                // Atualizar informações da página
+                if (historyPageInfoFinal) {
+                  historyPageInfoFinal.textContent = `${currentHistoryPage} de ${totalPages}`;
+                }
+                
+                // Habilitar/desabilitar botões
+                if (historyPrevBtnFinal) {
+                  const isFirstPage = currentHistoryPage === 1;
+                  historyPrevBtnFinal.disabled = isFirstPage;
+                  if (isFirstPage) {
+                    historyPrevBtnFinal.classList.add('disabled');
+                  } else {
+                    historyPrevBtnFinal.classList.remove('disabled');
+                  }
+                }
+                
+                if (historyNextBtnFinal) {
+                  const isLastPage = currentHistoryPage === totalPages;
+                  historyNextBtnFinal.disabled = isLastPage;
+                  if (isLastPage) {
+                    historyNextBtnFinal.classList.add('disabled');
+                  } else {
+                    historyNextBtnFinal.classList.remove('disabled');
+                  }
+                }
+              } else {
+                historyPaginationFinal.classList.add('d-none');
+                console.log("❌ Ocultando controles de paginação do histórico (", totalDates, "<= 5)");
+              }
+            } else {
+              console.warn("⚠️ Elemento de paginação do histórico não encontrado. Tentando novamente...");
+              // Tentar novamente após um pequeno delay
+              setTimeout(() => {
+                const retryPagination = document.getElementById('date-history-pagination');
+                if (retryPagination && totalDates > 5) {
+                  retryPagination.classList.remove('d-none');
+                  console.log("✅ Controles de paginação encontrados e exibidos na segunda tentativa");
+                }
+              }, 100);
+            }
+          }
+        }
+        
+        console.log("📊 Histórico por data carregado:", sortedDates.length, 'datas únicas');
+        
+      } catch (error) {
+        console.error("❌ Erro ao carregar histórico por data:", error);
+        const historyList = document.getElementById('date-history-list');
+        if (historyList) {
+          historyList.innerHTML = '<div class="alert alert-danger">Erro ao carregar histórico</div>';
+        }
+      }
+    }
+    
+    // Função global para filtrar por data
+    window.filterByDate = function(date) {
+      try {
+        // Normalizar data antes de aplicar filtro
+        const normalizedDate = normalizeDate(date);
+        if (!normalizedDate) {
+          console.error("❌ Data inválida para filtro:", date);
+          showGlobalError("Data inválida para filtro");
+          return;
+        }
+        
+        currentDateFilter = normalizedDate;
+        const dateFilter = document.getElementById('date-filter');
+        if (dateFilter) dateFilter.value = normalizedDate;
+        
+        currentConsultasPage = 1;
+        currentExamesPage = 1;
+        
+        renderAppointments();
+        loadDateHistory(); // Atualizar estatísticas
+        
+        console.log("📅 Filtro aplicado para data:", normalizedDate);
+        
+      } catch (error) {
+        console.error("❌ Erro ao aplicar filtro de data:", error);
+        showGlobalError("Erro ao aplicar filtro: " + error.message);
+      }
+    };
+    
+    // Função global para abrir calendário
+    window.openDatePicker = function(preSelectedDate = null) {
+      try {
+        console.log("📅 Abrindo calendário para filtro de data");
+        
+        const calendarPicker = document.getElementById('calendar-date-picker');
+        const datePickerModal = document.getElementById('datePickerModal');
+        
+        if (!datePickerModal) {
+          console.error("❌ Modal de calendário não encontrado");
+          showGlobalError("Erro: Modal de calendário não encontrado");
+          return;
+        }
+        
+        // Normalizar e pré-selecionar data se fornecida
+        let dateToSelect = null;
+        if (preSelectedDate) {
+          dateToSelect = normalizeDate(preSelectedDate);
+        } else if (currentDateFilter) {
+          dateToSelect = normalizeDate(currentDateFilter);
+        }
+        
+        if (dateToSelect && calendarPicker) {
+          calendarPicker.value = dateToSelect;
+          console.log("📅 Data pré-selecionada:", dateToSelect);
+        }
+        
+        // Carregar datas disponíveis
+        loadAvailableDates();
+        
+        // Mostrar modal
+        const modal = new bootstrap.Modal(datePickerModal);
+        modal.show();
+        
+        console.log("✅ Calendário aberto com sucesso");
+        
+      } catch (error) {
+        console.error("❌ Erro ao abrir calendário:", error);
+        showGlobalError("Erro ao abrir calendário: " + error.message);
+      }
+    };
+    
+    // Função global para selecionar data rápida
+    window.selectCalendarDate = function(type) {
+      const calendarPicker = document.getElementById('calendar-date-picker');
+      
+      let selectedDate;
+      if (type === 'today') {
+        selectedDate = new Date().toISOString().split('T')[0];
+      } else if (type === 'tomorrow') {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        selectedDate = tomorrow.toISOString().split('T')[0];
+      }
+      
+      if (selectedDate && calendarPicker) {
+        calendarPicker.value = selectedDate;
+        console.log("📅 Data selecionada:", selectedDate);
+      }
+    };
+    
+    function setupCalendarModal() {
+      const applyFilterBtn = document.getElementById('apply-calendar-filter');
+      const calendarPicker = document.getElementById('calendar-date-picker');
+      
+      if (applyFilterBtn) {
+        applyFilterBtn.addEventListener('click', function() {
+          const selectedDate = calendarPicker ? calendarPicker.value : null;
+          
+          if (!selectedDate) {
+            showGlobalError('Por favor, selecione uma data.');
+            return;
+          }
+          
+          // Normalizar data selecionada
+          const normalizedDate = normalizeDate(selectedDate);
+          if (!normalizedDate) {
+            showGlobalError('Data inválida. Por favor, selecione uma data válida.');
+            return;
+          }
+          
+          // Aplicar filtro com data normalizada
+          currentDateFilter = normalizedDate;
+          const dateFilter = document.getElementById('date-filter');
+          if (dateFilter) dateFilter.value = normalizedDate;
+          
+          currentConsultasPage = 1;
+          currentExamesPage = 1;
+          
+          renderAppointments();
+          loadDateHistory();
+          
+          // Fechar modal
+          const modal = bootstrap.Modal.getInstance(document.getElementById('datePickerModal'));
+          if (modal) modal.hide();
+          
+          console.log("✅ Filtro de calendário aplicado:", normalizedDate);
+          showGlobalSuccess(`Filtro aplicado para ${formatDate(normalizedDate)}`);
+        });
+      }
+      
+      console.log("📅 Modal de calendário configurado");
+    }
+    
+    function loadAvailableDates() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const availableDates = document.getElementById('available-dates');
+        
+        if (!availableDates) return;
+        
+        // Agrupar por data (normalizando todas as datas)
+        const dateGroups = {};
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date(Date.now() + 24*60*60*1000).toISOString().split('T')[0];
+        
+        appointments.forEach(app => {
+          if (!app || !app.date) return;
+          
+          // Normalizar data do agendamento
+          const normalizedDate = normalizeDate(app.date);
+          if (!normalizedDate) {
+            console.warn("⚠️ Agendamento com data inválida ignorado:", app);
+            return;
+          }
+          
+          if (!dateGroups[normalizedDate]) {
+            dateGroups[normalizedDate] = [];
+          }
+          dateGroups[normalizedDate].push(app);
+        });
+        
+        // Ordenar datas (mais recente primeiro)
+        const sortedDates = Object.keys(dateGroups).sort((a, b) => b.localeCompare(a));
+        
+        if (sortedDates.length === 0) {
+          availableDates.innerHTML = '<div class="text-center text-muted py-3">Nenhuma data com agendamentos</div>';
+          return;
+        }
+        
+        // Normalizar data do filtro atual para comparação
+        const normalizedCurrentFilter = currentDateFilter ? normalizeDate(currentDateFilter) : null;
+        
+        availableDates.innerHTML = sortedDates.slice(0, 20).map(date => {
+          const dayAppointments = dateGroups[date];
+          const total = dayAppointments.length;
+          const confirmed = dayAppointments.filter(a => a.status === 'confirmed').length;
+          const pending = dayAppointments.filter(a => a.status === 'pending').length;
+          const cancelled = dayAppointments.filter(a => a.status === 'cancelled').length;
+          
+          const isToday = date === today;
+          const isTomorrow = date === tomorrow;
+          const isSelected = normalizedCurrentFilter === date;
+          
+          return `
+            <div class="card mb-2 ${isSelected ? 'border-primary bg-primary bg-opacity-10' : ''}" 
+                 style="cursor: pointer;" 
+                 onclick="selectDateFromList('${date}')">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>${formatDate(date)}</strong>
+                    ${isToday ? '<span class="badge bg-primary ms-2">Hoje</span>' : ''}
+                    ${isTomorrow ? '<span class="badge bg-info ms-2">Amanhã</span>' : ''}
+                    <br>
+                    <small class="text-muted">
+                      ${total} agendamento${total !== 1 ? 's' : ''}
+                    </small>
+                  </div>
+                  <div class="text-end">
+                    <div class="small">
+                      <span class="text-success" title="Confirmados">✓${confirmed}</span>
+                      <span class="text-warning ms-1" title="Pendentes">⏳${pending}</span>
+                      <span class="text-danger ms-1" title="Cancelados">✗${cancelled}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        console.log("📅 Datas disponíveis carregadas:", sortedDates.length, 'datas únicas');
+        
+      } catch (error) {
+        console.error("❌ Erro ao carregar datas disponíveis:", error);
+        const availableDates = document.getElementById('available-dates');
+        if (availableDates) {
+          availableDates.innerHTML = '<div class="alert alert-danger">Erro ao carregar datas</div>';
+        }
+      }
+    }
+    
+    // Função global para selecionar data da lista
+    window.selectDateFromList = function(date) {
+      const calendarPicker = document.getElementById('calendar-date-picker');
+      if (calendarPicker) {
+        calendarPicker.value = date;
+        console.log("📅 Data selecionada da lista:", date);
+        
+        // Destacar na lista
+        loadAvailableDates();
+      }
+    };
+    
+    // Funções globais de paginação
+    window.changeConsultasPage = function(direction) {
+      const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+      const consultas = appointments.filter(a => a.service === 'consulta');
+      const totalPages = Math.ceil(consultas.length / itemsPerPage);
+      
+      currentConsultasPage += direction;
+      
+      if (currentConsultasPage < 1) currentConsultasPage = 1;
+      if (currentConsultasPage > totalPages) currentConsultasPage = totalPages;
+      
+      renderAppointmentsPaginated(consultas, 'consulta');
+      console.log("📄 Página de consultas:", currentConsultasPage);
+    };
+    
+    window.changeExamesPage = function(direction) {
+      const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+      const exames = appointments.filter(a => a.service === 'exame');
+      const totalPages = Math.ceil(exames.length / itemsPerPage);
+      
+      currentExamesPage += direction;
+      
+      if (currentExamesPage < 1) currentExamesPage = 1;
+      if (currentExamesPage > totalPages) currentExamesPage = totalPages;
+      
+      renderAppointmentsPaginated(exames, 'exame');
+      console.log("📄 Página de exames:", currentExamesPage);
+    };
+    
+    window.changePatientsPage = function(direction) {
+      const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+      const totalPages = Math.ceil(patients.length / itemsPerPage);
+      
+      currentPatientsPage += direction;
+      
+      if (currentPatientsPage < 1) currentPatientsPage = 1;
+      if (currentPatientsPage > totalPages) currentPatientsPage = totalPages;
+      
+      renderPatients(patients);
+      console.log("📄 Página de pacientes:", currentPatientsPage);
+    };
+    
+    window.changeHistoryPage = function(direction) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Agrupar por data (normalizando todas as datas)
+        const dateGroups = {};
+        appointments.forEach(app => {
+          if (!app || !app.date) return;
+          const normalizedDate = normalizeDate(app.date);
+          if (!normalizedDate) return;
+          
+          if (!dateGroups[normalizedDate]) {
+            dateGroups[normalizedDate] = [];
+          }
+          dateGroups[normalizedDate].push(app);
+        });
+        
+        const sortedDates = Object.keys(dateGroups).sort((a, b) => b.localeCompare(a));
+        const itemsPerPageHistory = 5; // Fixo: 5 itens por página
+        const totalPages = Math.ceil(sortedDates.length / itemsPerPageHistory);
+        
+        currentHistoryPage += direction;
+        
+        if (currentHistoryPage < 1) currentHistoryPage = 1;
+        if (currentHistoryPage > totalPages && totalPages > 0) currentHistoryPage = totalPages;
+        
+        // Recarregar histórico com nova página
+        loadDateHistory();
+        
+        console.log("📄 Página do histórico alterada:", currentHistoryPage, "de", totalPages);
+        
+      } catch (error) {
+        console.error("❌ Erro ao mudar página do histórico:", error);
+      }
+    };
+    
+    function renderSlots(slots) {
+      const slotList = document.getElementById('slot-list');
+      const slotCount = document.getElementById('slot-count');
+      
+      if (slotCount) {
+        const available = slots.filter(s => !s.isBooked).length;
+        slotCount.textContent = `${available} disponíveis de ${slots.length}`;
+      }
+      
+      if (slotList) {
+        if (slots.length === 0) {
+          slotList.innerHTML = '<div class="text-center text-muted py-3">Nenhum horário cadastrado</div>';
+        } else {
+          slotList.innerHTML = slots.map(slot => `
+            <div class="card mb-2 border-0 shadow-sm">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>${slot.label || 'Horário'}</strong>
+                    <br>
+                    <small class="text-muted">${formatDate(slot.date)} • ${slot.time} • ${slot.service}</small>
+                  </div>
+                  <div class="d-flex gap-1">
+                    <span class="badge bg-${slot.isBooked ? 'warning' : 'success'}">
+                      ${slot.isBooked ? 'Reservado' : 'Disponível'}
+                    </span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="removeSlot('${slot.id}')">
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+      
+      console.log("⏰ Slots renderizados:", slots.length);
+    }
+    
+    function setupSearch() {
+      const searchInput = document.getElementById('admin-search');
+      const patientSearch = document.getElementById('patient-search');
+      
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          // Resetar páginas ao buscar
+          currentConsultasPage = 1;
+          currentExamesPage = 1;
+          
+          currentSearchFilter = this.value.toLowerCase();
+          renderAppointments(); // Renderizar com filtros aplicados
+        });
+      }
+      
+      if (patientSearch) {
+        patientSearch.addEventListener('input', function() {
+          // Resetar página ao buscar
+          currentPatientsPage = 1;
+          
+          const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+          const searchTerm = this.value.toLowerCase();
+          const filtered = patients.filter(patient => 
+            patient.name.toLowerCase().includes(searchTerm) ||
+            patient.email.toLowerCase().includes(searchTerm) ||
+            (patient.phone && patient.phone.toLowerCase().includes(searchTerm))
+          );
+          renderPatients(filtered);
+        });
+      }
+    }
+    
+    function setupDateFilters() {
+      const dateFilter = document.getElementById('date-filter');
+      const clearDateFilter = document.getElementById('clear-date-filter');
+      const todayFilter = document.getElementById('today-filter');
+      const tomorrowFilter = document.getElementById('tomorrow-filter');
+      const weekFilter = document.getElementById('week-filter');
+      
+      // Filtro por data específica
+      if (dateFilter) {
+        dateFilter.addEventListener('change', function() {
+          const selectedDate = this.value;
+          if (selectedDate) {
+            const normalizedDate = normalizeDate(selectedDate);
+            if (normalizedDate) {
+              currentDateFilter = normalizedDate;
+              this.value = normalizedDate; // Garantir que o campo tenha data normalizada
+              currentConsultasPage = 1;
+              currentExamesPage = 1;
+              renderAppointments();
+              loadDateHistory();
+              console.log("📅 Filtro por data aplicado:", normalizedDate);
+            } else {
+              console.warn("⚠️ Data inválida no campo de filtro:", selectedDate);
+              this.value = '';
+              currentDateFilter = null;
+            }
+          } else {
+            // Campo vazio = remover filtro
+            currentDateFilter = null;
+            currentConsultasPage = 1;
+            currentExamesPage = 1;
+            renderAppointments();
+            loadDateHistory();
+            console.log("🗑️ Filtro de data removido");
+          }
+        });
+      }
+      
+      // Limpar filtro de data
+      if (clearDateFilter) {
+        clearDateFilter.addEventListener('click', function() {
+          currentDateFilter = null;
+          if (dateFilter) dateFilter.value = '';
+          currentConsultasPage = 1;
+          currentExamesPage = 1;
+          renderAppointments();
+          console.log("🗑️ Filtro de data removido");
+        });
+      }
+      
+      // Filtro para hoje
+      if (todayFilter) {
+        todayFilter.addEventListener('click', function() {
+          const today = new Date().toISOString().split('T')[0];
+          const normalizedToday = normalizeDate(today);
+          if (normalizedToday) {
+            currentDateFilter = normalizedToday;
+            if (dateFilter) dateFilter.value = normalizedToday;
+            currentConsultasPage = 1;
+            currentExamesPage = 1;
+            renderAppointments();
+            loadDateHistory();
+            console.log("📅 Filtro para hoje aplicado:", normalizedToday);
+          }
+        });
+      }
+      
+      // Filtro para amanhã
+      if (tomorrowFilter) {
+        tomorrowFilter.addEventListener('click', function() {
+          const tomorrow = new Date();
+          tomorrow.setDate(tomorrow.getDate() + 1);
+          const tomorrowStr = tomorrow.toISOString().split('T')[0];
+          const normalizedTomorrow = normalizeDate(tomorrowStr);
+          if (normalizedTomorrow) {
+            currentDateFilter = normalizedTomorrow;
+            if (dateFilter) dateFilter.value = normalizedTomorrow;
+            currentConsultasPage = 1;
+            currentExamesPage = 1;
+            renderAppointments();
+            loadDateHistory();
+            console.log("📅 Filtro para amanhã aplicado:", normalizedTomorrow);
+          }
+        });
+      }
+      
+      // Filtro para esta semana
+      if (weekFilter) {
+        weekFilter.addEventListener('click', function() {
+          // Limpar filtro de data específica e mostrar da semana
+          currentDateFilter = null;
+          if (dateFilter) dateFilter.value = '';
+          currentConsultasPage = 1;
+          currentExamesPage = 1;
+          
+          // Filtrar por semana atual
+          const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+          const today = new Date();
+          const startOfWeek = new Date(today);
+          startOfWeek.setDate(today.getDate() - today.getDay());
+          const endOfWeek = new Date(startOfWeek);
+          endOfWeek.setDate(startOfWeek.getDate() + 6);
+          
+          const weekAppointments = appointments.filter(a => {
+            const appointmentDate = new Date(a.date);
+            return appointmentDate >= startOfWeek && appointmentDate <= endOfWeek;
+          });
+          
+          renderAppointments(weekAppointments);
+          updateFilterInfo(weekAppointments.length, appointments.length, 'esta semana');
+          console.log("📅 Filtro para esta semana aplicado:", weekAppointments.length, 'agendamentos');
+        });
+      }
+      
+      console.log("📅 Filtros de data configurados");
+    }
+    
+    function updateFilterInfo(filtered, total, filterType = null) {
+      const filterInfo = document.getElementById('filter-info');
+      if (!filterInfo) return;
+      
+      if (currentDateFilter) {
+        const formattedDate = formatDate(currentDateFilter);
+        filterInfo.textContent = `Mostrando agendamentos de ${formattedDate} (${filtered} de ${total})`;
+      } else if (filterType) {
+        filterInfo.textContent = `Mostrando agendamentos de ${filterType} (${filtered} de ${total})`;
+      } else if (currentSearchFilter) {
+        filterInfo.textContent = `Mostrando resultados da busca (${filtered} de ${total})`;
+      } else {
+        filterInfo.textContent = `Mostrando todos os agendamentos (${total})`;
+      }
+    }
+    
+    function setupSlotForm() {
+      const slotForm = document.getElementById('slot-form');
+      
+      if (!slotForm) {
+        console.warn("⚠️ Formulário de slots não encontrado");
+        return;
+      }
+      
+      slotForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("⏰ Criando novo slot");
+        
+        const service = this.querySelector('[name="slotService"]').value;
+        const date = this.querySelector('[name="slotDate"]').value;
+        const time = this.querySelector('[name="slotTime"]').value;
+        const label = this.querySelector('[name="slotLabel"]').value.trim();
+        
+        if (!service || !date || !time) {
+          showGlobalError("Preencha serviço, data e hora.");
+          return;
+        }
+        
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          
+          // Verificar duplicata
+          const existing = slots.find(s => 
+            s.date === date && s.time === time && s.service === service
+          );
+          
+          if (existing) {
+            showGlobalError("Já existe um horário para esta data, hora e serviço.");
+            return;
+          }
+          
+          // Criar novo slot
+          const newSlot = {
+            id: 'slot_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+            date: date,
+            time: time,
+            label: label || '',
+            service: service,
+            isBooked: false,
+            createdAt: new Date().toISOString()
+          };
+          
+          slots.push(newSlot);
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+          
+          // Limpar formulário
+          this.reset();
+          
+          // Atualizar lista
+          renderSlots(slots);
+          
+          showGlobalSuccess(`Horário adicionado: ${formatDate(date)} às ${time}`);
+          console.log("✅ Slot criado:", newSlot);
+          
+        } catch (error) {
+          console.error("❌ Erro ao criar slot:", error);
+          showGlobalError("Erro ao criar horário: " + error.message);
+        }
+      });
+    }
+    
+    function setupModals() {
+      console.log("🔧 Configurando modais...");
+      
+      // Modal de edição de paciente
+      const editPatientForm = document.getElementById('edit-patient-form');
+      if (editPatientForm) {
+        editPatientForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          
+          const formData = new FormData(this);
+          const patientData = {
+            name: formData.get('name').trim(),
+            email: formData.get('email').trim().toLowerCase(),
+            phone: formData.get('phone').trim(),
+            address: formData.get('address').trim(),
+            observations: formData.get('observations').trim()
+          };
+          
+          // Validações
+          if (!patientData.name || !patientData.email || !patientData.phone) {
+            showGlobalError('Nome, email e telefone são obrigatórios.');
+            return;
+          }
+          
+          try {
+            const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+            
+            if (currentEditingPatientId) {
+              // Modo edição
+              console.log("💾 Salvando edição de paciente");
+              
+              const patientIndex = patients.findIndex(p => p.id === currentEditingPatientId);
+              
+              if (patientIndex === -1) {
+                showGlobalError('Paciente não encontrado.');
+                return;
+              }
+              
+              // Verificar email único (exceto o próprio)
+              const emailExists = patients.find(p => 
+                p.email === patientData.email && p.id !== currentEditingPatientId
+              );
+              
+              if (emailExists) {
+                showGlobalError('Este email já está sendo usado por outro paciente.');
+                return;
+              }
+              
+              // Atualizar paciente
+              const oldEmail = patients[patientIndex].email;
+              patients[patientIndex] = {
+                ...patients[patientIndex],
+                ...patientData,
+                updatedAt: new Date().toISOString()
+              };
+              
+              localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+              
+              // Se email mudou, atualizar agendamentos relacionados
+              if (oldEmail !== patientData.email) {
+                const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+                const updatedAppointments = appointments.map(app => {
+                  if (app.clientEmail === oldEmail) {
+                    return {
+                      ...app,
+                      clientEmail: patientData.email,
+                      clientName: patientData.name,
+                      clientPhone: patientData.phone,
+                      updatedAt: new Date().toISOString()
+                    };
+                  }
+                  return app;
+                });
+                localStorage.setItem('agenda_facil_appointments', JSON.stringify(updatedAppointments));
+                
+                // Recarregar agendamentos também
+                loadDashboardData();
+              }
+              
+              showGlobalSuccess(`Dados de ${patientData.name} atualizados!`);
+              console.log("✅ Paciente atualizado:", patientData.name);
+              
+            } else {
+              // Modo criação
+              console.log("➕ Criando novo paciente");
+              
+              // Verificar email único
+              const emailExists = patients.find(p => p.email === patientData.email);
+              
+              if (emailExists) {
+                showGlobalError('Este email já está sendo usado por outro paciente.');
+                return;
+              }
+              
+              // Criar novo paciente
+              const newPatient = {
+                id: 'patient_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+                ...patientData,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              };
+              
+              patients.push(newPatient);
+              localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+              
+              showGlobalSuccess(`Paciente ${patientData.name} cadastrado com sucesso!`);
+              console.log("✅ Novo paciente criado:", patientData.name);
+            }
+            
+            // Fechar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editPatientModal'));
+            if (modal) modal.hide();
+            
+            // Atualizar lista de pacientes
+            const patients_updated = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+            renderPatients(patients_updated);
+            
+            // Resetar variável
+            currentEditingPatientId = null;
+            
+          } catch (error) {
+            console.error("❌ Erro ao salvar paciente:", error);
+            showGlobalError('Erro ao salvar: ' + error.message);
+          }
+        });
+        
+        // Máscara de telefone
+        const phoneInput = document.getElementById('patient-phone-input');
+        if (phoneInput) {
+          phoneInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            value = value.substring(0, 11);
+            
+            if (value.length <= 2) {
+              e.target.value = value;
+            } else if (value.length <= 6) {
+              e.target.value = `(${value.substring(0, 2)}) ${value.substring(2)}`;
+            } else if (value.length <= 10) {
+              e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 6)}-${value.substring(6)}`;
+            } else {
+              e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 7)}-${value.substring(7)}`;
+            }
+          });
+        }
+        
+        // Resetar modal quando fechado
+        const editPatientModal = document.getElementById('editPatientModal');
+        if (editPatientModal) {
+          editPatientModal.addEventListener('hidden.bs.modal', function() {
+            currentEditingPatientId = null;
+            const form = document.getElementById('edit-patient-form');
+            if (form) form.reset();
+            
+            // Resetar título e botão
+            const modalTitle = document.getElementById('patient-modal-title');
+            const submitBtn = document.getElementById('patient-submit-btn');
+            if (modalTitle) {
+              modalTitle.innerHTML = '<i class="bi bi-person-gear me-2"></i>Editar Paciente';
+            }
+            if (submitBtn) {
+              submitBtn.textContent = 'Salvar Alterações';
+            }
+          });
+        }
+      }
+      
+      // Modal de edição de agendamento
+      const editAppointmentForm = document.getElementById('edit-appointment-form');
+      if (editAppointmentForm) {
+        editAppointmentForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          console.log("📅 Salvando reagendamento");
+          
+          if (!currentEditingAppointmentId) {
+            showGlobalError('Erro: ID do agendamento não encontrado.');
+            return;
+          }
+          
+          try {
+            const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+            const appointmentIndex = appointments.findIndex(a => a.id === currentEditingAppointmentId);
+            
+            if (appointmentIndex === -1) {
+              showGlobalError('Agendamento não encontrado.');
+              return;
+            }
+            
+            const formData = new FormData(this);
+            const newDate = formData.get('newDate');
+            const newTime = formData.get('newTime');
+            const notes = formData.get('notes').trim();
+            
+            if (!newDate || !newTime) {
+              showGlobalError('Data e hora são obrigatórias.');
+              return;
+            }
+            
+            const appointment = appointments[appointmentIndex];
+            const oldDate = appointment.date;
+            const oldTime = appointment.time;
+            const oldSlotId = appointment.slotId;
+            
+            // Verificar se realmente houve mudança de data/hora
+            const dateChanged = oldDate !== newDate;
+            const timeChanged = oldTime !== newTime;
+            const isRealReschedule = dateChanged || timeChanged;
+            
+            if (isRealReschedule) {
+              console.log("📅 Reagendamento detectado:", {
+                oldDate, newDate, oldTime, newTime
+              });
+              
+              // Salvar dados originais para histórico
+              if (!appointment.originalDate) {
+                appointment.originalDate = oldDate;
+                appointment.originalTime = oldTime;
+              }
+              
+              // Liberar slot antigo
+              if (oldSlotId) {
+                const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+                const oldSlot = slots.find(s => s.id === oldSlotId);
+                if (oldSlot) {
+                  oldSlot.isBooked = false;
+                  console.log("🔓 Slot antigo liberado");
+                }
+                
+                // Criar ou encontrar novo slot
+                let newSlot = slots.find(s => 
+                  s.date === newDate && 
+                  s.time === newTime && 
+                  s.service === appointment.service &&
+                  !s.isBooked
+                );
+                
+                if (!newSlot) {
+                  // Criar novo slot
+                  newSlot = {
+                    id: `reagenda_slot_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                    date: newDate,
+                    time: newTime,
+                    label: 'Reagendado pelo admin',
+                    service: appointment.service,
+                    isBooked: true,
+                    createdAt: new Date().toISOString()
+                  };
+                  slots.push(newSlot);
+                  console.log("📅 Novo slot criado para reagendamento");
+                } else {
+                  newSlot.isBooked = true;
+                  console.log("📅 Slot existente reservado");
+                }
+                
+                localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+                
+                // Atualizar agendamento
+                appointment.slotId = newSlot.id;
+                appointment.slotLabel = newSlot.label;
+              }
+              
+              // Marcar como reagendado
+              appointment.rescheduleReason = 'Reagendado pelo administrador';
+              appointment.rescheduledAt = new Date().toISOString();
+            }
+            
+            appointment.date = newDate;
+            appointment.time = newTime;
+            appointment.notes = notes;
+            appointment.updatedAt = new Date().toISOString();
+            
+            localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+            
+            // Fechar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editAppointmentModal'));
+            modal.hide();
+            
+            // Recarregar dashboard
+            loadDashboardData();
+            
+            showGlobalSuccess(`Agendamento de ${appointment.clientName} reagendado para ${formatDate(newDate)} às ${newTime}!`);
+            console.log("✅ Agendamento reagendado");
+            
+            currentEditingAppointmentId = null;
+            
+          } catch (error) {
+            console.error("❌ Erro ao reagendar:", error);
+            showGlobalError('Erro ao reagendar: ' + error.message);
+          }
+        });
+      }
+      
+      console.log("✅ Modais configurados");
+    }
+    
+    // Funções globais para ações
+    window.confirmAppointment = function(appointmentId) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(a => a.id === appointmentId);
+        
+        if (appointment) {
+          appointment.status = 'confirmed';
+          appointment.confirmedAt = new Date().toISOString(); // Usar campo específico para confirmação
+          // NÃO atualizar updatedAt para confirmação simples
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          renderAppointments(appointments);
+          updateSummary(appointments);
+          renderTopPatients(appointments, JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]'));
+          showGlobalSuccess(`${appointment.clientName} confirmado!`);
+          console.log("✅ Agendamento confirmado (sem contar como reagendamento):", appointment.clientName);
+        }
+      } catch (error) {
+        console.error("❌ Erro ao confirmar:", error);
+        showGlobalError("Erro ao confirmar agendamento.");
+      }
+    };
+    
+    window.deleteAppointment = function(appointmentId) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(a => a.id === appointmentId);
+        
+        if (appointment) {
+          // Liberar slot
+          if (appointment.slotId) {
+            const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+            const slot = slots.find(s => s.id === appointment.slotId);
+            if (slot) {
+              slot.isBooked = false;
+              localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+              renderSlots(slots);
+            }
+          }
+          
+          // Remover agendamento
+          const filtered = appointments.filter(a => a.id !== appointmentId);
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(filtered));
+          
+          renderAppointments(filtered);
+          updateSummary(filtered);
+          showGlobalSuccess(`${appointment.clientName} excluído!`);
+          console.log("✅ Agendamento excluído:", appointment.clientName);
+        }
+      } catch (error) {
+        console.error("❌ Erro ao excluir:", error);
+        showGlobalError("Erro ao excluir agendamento.");
+      }
+    };
+    
+    window.removeSlot = function(slotId) {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const slot = slots.find(s => s.id === slotId);
+        
+        if (slot) {
+          // Se estiver reservado, cancelar agendamento
+          if (slot.isBooked) {
+            const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+            const appointment = appointments.find(a => a.slotId === slotId);
+            if (appointment) {
+              appointment.status = 'cancelled';
+              appointment.cancelReason = 'Horário removido pelo admin';
+              localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+              renderAppointments(appointments);
+              updateSummary(appointments);
+            }
+          }
+          
+          // Remover slot
+          const filtered = slots.filter(s => s.id !== slotId);
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(filtered));
+          renderSlots(filtered);
+          
+          showGlobalSuccess(`Horário removido: ${formatDate(slot.date)} ${slot.time}`);
+          console.log("✅ Slot removido:", slot.date, slot.time);
+        }
+      } catch (error) {
+        console.error("❌ Erro ao remover slot:", error);
+        showGlobalError("Erro ao remover horário.");
+      }
+    };
+    
+    // Variáveis globais para edição
+    let currentEditingPatientId = null;
+    let currentEditingAppointmentId = null;
+    
+    // Variáveis de paginação
+    let currentConsultasPage = 1;
+    let currentExamesPage = 1;
+    let currentPatientsPage = 1;
+    let currentHistoryPage = 1;
+    const itemsPerPage = 5;
+    const historyItemsPerPage = 5;
+    
+    // Variáveis de filtro
+    let currentDateFilter = null;
+    let currentSearchFilter = '';
+    
+    // Mostrar histórico do cliente em modal
+    window.showPatientHistoryModal = function(email, name) {
+      try {
+        console.log("📊 Abrindo histórico para:", name, "Email:", email);
+        
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Filtrar agendamentos por email (case insensitive)
+        const patientAppointments = appointments.filter(a => {
+          if (!a.clientEmail) return false;
+          return a.clientEmail.toLowerCase().trim() === email.toLowerCase().trim();
+        });
+        
+        console.log("📋 Agendamentos encontrados para", email, ":", patientAppointments.length);
+        
+        // Calcular estatísticas
+        const total = patientAppointments.length;
+        const confirmed = patientAppointments.filter(a => a.status === 'confirmed').length;
+        const cancelled = patientAppointments.filter(a => a.status === 'cancelled').length;
+        
+        // Contar reagendamentos (somar todos os contadores de reagendamento)
+        const rescheduled = patientAppointments.reduce((total, a) => {
+          if (a.rescheduleCount && a.rescheduleCount > 0) {
+            return total + a.rescheduleCount;
+          }
+          // Fallback para agendamentos antigos sem contador
+          if (a.rescheduleReason || 
+              (a.updatedAt && 
+               a.updatedAt !== a.createdAt && 
+               a.originalDate && 
+               (a.originalDate !== a.date || a.originalTime !== a.time))) {
+            return total + 1;
+          }
+          return total;
+        }, 0);
+        
+        console.log("📊 Estatísticas calculadas:", {
+          total,
+          confirmed,
+          cancelled,
+          rescheduled
+        });
+        
+        // Atualizar título do modal
+        document.getElementById('clientHistoryTitle').innerHTML = `
+          <i class="bi bi-clock-history me-2"></i>Histórico - ${name}
+        `;
+        
+        // Criar conteúdo do modal
+        const content = document.getElementById('clientHistoryContent');
+        content.innerHTML = `
+          <div class="row mb-4">
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-primary bg-opacity-10 border-primary text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-primary mb-0">${total}</h3>
+                  <small class="text-muted">Total</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-success bg-opacity-10 border-success text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-success mb-0">${confirmed}</h3>
+                  <small class="text-muted">Confirmados</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-warning bg-opacity-10 border-warning text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-warning mb-0">${rescheduled}</h3>
+                  <small class="text-muted">Reagendados</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 col-6 mb-3">
+              <div class="card bg-danger bg-opacity-10 border-danger text-center">
+                <div class="card-body py-3">
+                  <h3 class="h4 text-danger mb-0">${cancelled}</h3>
+                  <small class="text-muted">Cancelados</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <hr>
+          
+          <h6 class="fw-semibold mb-3">
+            <i class="bi bi-calendar-check me-2"></i>
+            Histórico Completo (${patientAppointments.length})
+          </h6>
+          
+          ${patientAppointments.length > 0 ? `
+            <div style="max-height: 400px; overflow-y: auto;">
+              ${patientAppointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).map(app => {
+                const isRescheduled = app.updatedAt && app.updatedAt !== app.createdAt;
+                const createdDate = new Date(app.createdAt).toLocaleString('pt-BR');
+                const updatedDate = isRescheduled ? new Date(app.updatedAt).toLocaleString('pt-BR') : null;
+                
+                return `
+                  <div class="card mb-2 bg-light">
+                    <div class="card-body py-2">
+                      <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                          <div class="d-flex align-items-center gap-2 mb-1">
+                            <strong>${app.service === 'consulta' ? 'Consulta' : 'Exame'}</strong>
+                            <span class="badge bg-${getStatusColor(app.status)} small">
+                              ${getStatusLabel(app.status)}
+                            </span>
+                            ${isRescheduled ? '<span class="badge bg-warning bg-opacity-25 text-warning small">Reagendado</span>' : ''}
+                          </div>
+                          ${app.code ? `
+                            <div class="mb-2 p-2 bg-info bg-opacity-10 border border-info rounded">
+                              <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-key-fill text-info"></i>
+                                <div>
+                                  <small class="text-muted d-block">Código de Acesso:</small>
+                                  <strong class="text-info fs-6">${app.code}</strong>
+                                </div>
+                                <button class="btn btn-sm btn-outline-info ms-auto" onclick="copyToClipboard('${app.code}')" title="Copiar código">
+                                  <i class="bi bi-clipboard"></i>
+                                </button>
+                              </div>
+                            </div>
+                          ` : ''}
+                          <div class="small text-muted">
+                            <i class="bi bi-calendar3 me-1"></i>${formatDate(app.date)} 
+                            <i class="bi bi-clock me-1 ms-2"></i>${app.time}
+                          </div>
+                          ${app.notes ? `<div class="small mt-1"><em>"${app.notes}"</em></div>` : ''}
+                          <div class="small text-muted mt-1">
+                            <i class="bi bi-plus-circle me-1"></i>Criado: ${createdDate}
+                            ${updatedDate ? `<br><i class="bi bi-pencil me-1"></i>Atualizado: ${updatedDate}` : ''}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-calendar-x fs-1"></i>
+              <p>Nenhum agendamento encontrado</p>
+            </div>
+          `}
+        `;
+        
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('clientHistoryModal'));
+        modal.show();
+        
+        console.log("✅ Modal de histórico exibido");
+        
+      } catch (error) {
+        console.error("❌ Erro ao mostrar histórico:", error);
+        showGlobalError("Erro ao carregar histórico: " + error.message);
+      }
+    };
+    
+    // Função para copiar código para área de transferência
+    window.copyToClipboard = function(text) {
+      try {
+        navigator.clipboard.writeText(text).then(() => {
+          showGlobalSuccess(`Código "${text}" copiado para a área de transferência!`);
+          console.log("✅ Código copiado:", text);
+        }).catch(err => {
+          // Fallback para navegadores mais antigos
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          try {
+            document.execCommand('copy');
+            showGlobalSuccess(`Código "${text}" copiado para a área de transferência!`);
+            console.log("✅ Código copiado (fallback):", text);
+          } catch (err) {
+            console.error("❌ Erro ao copiar:", err);
+            showGlobalError("Não foi possível copiar o código. Código: " + text);
+          }
+          document.body.removeChild(textArea);
+        });
+      } catch (error) {
+        console.error("❌ Erro ao copiar código:", error);
+        showGlobalError("Erro ao copiar código: " + error.message);
+      }
+    };
+    
+    // Editar paciente
+    // Função para abrir modal de novo paciente
+    window.openNewPatientModal = function() {
+      try {
+        console.log("➕ Abrindo modal para novo paciente");
+        
+        currentEditingPatientId = null;
+        
+        // Limpar e configurar formulário
+        const form = document.getElementById('edit-patient-form');
+        const modalTitle = document.getElementById('patient-modal-title');
+        const submitBtn = document.getElementById('patient-submit-btn');
+        
+        if (form) {
+          form.reset();
+        }
+        
+        if (modalTitle) {
+          modalTitle.innerHTML = '<i class="bi bi-person-plus me-2"></i>Novo Paciente';
+        }
+        
+        if (submitBtn) {
+          submitBtn.textContent = 'Cadastrar Paciente';
+        }
+        
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('editPatientModal'));
+        modal.show();
+        
+        // Aplicar máscara de telefone
+        const phoneInput = document.getElementById('patient-phone-input');
+        if (phoneInput) {
+          phoneInput.focus();
+        }
+        
+        console.log("✅ Modal de novo paciente aberto");
+        
+      } catch (error) {
+        console.error("❌ Erro ao abrir modal de novo paciente:", error);
+        showGlobalError("Erro ao abrir modal: " + error.message);
+      }
+    };
+    
+    window.editPatient = function(patientId) {
+      try {
+        console.log("✏️ Editando paciente:", patientId);
+        
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (!patient) {
+          showGlobalError('Paciente não encontrado.');
+          return;
+        }
+        
+        currentEditingPatientId = patientId;
+        
+        // Preencher formulário
+        const form = document.getElementById('edit-patient-form');
+        const modalTitle = document.getElementById('patient-modal-title');
+        const submitBtn = document.getElementById('patient-submit-btn');
+        
+        if (form) {
+          form.querySelector('[name="name"]').value = patient.name || '';
+          form.querySelector('[name="email"]').value = patient.email || '';
+          form.querySelector('[name="phone"]').value = patient.phone || '';
+          form.querySelector('[name="address"]').value = patient.address || '';
+          form.querySelector('[name="observations"]').value = patient.observations || patient.medicalNotes || '';
+        }
+        
+        if (modalTitle) {
+          modalTitle.innerHTML = '<i class="bi bi-person-gear me-2"></i>Editar Paciente';
+        }
+        
+        if (submitBtn) {
+          submitBtn.textContent = 'Salvar Alterações';
+        }
+        
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('editPatientModal'));
+        modal.show();
+        
+        console.log("✅ Modal de edição de paciente aberto");
+        
+      } catch (error) {
+        console.error("❌ Erro ao abrir edição de paciente:", error);
+        showGlobalError("Erro ao abrir edição: " + error.message);
+      }
+    };
+    
+    // Editar agendamento (reagendar)
+    window.editAppointment = function(appointmentId) {
+      try {
+        console.log("📅 Reagendando:", appointmentId);
+        
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(a => a.id === appointmentId);
+        
+        if (!appointment) {
+          showGlobalError('Agendamento não encontrado.');
+          return;
+        }
+        
+        currentEditingAppointmentId = appointmentId;
+        
+        // Preencher formulário
+        const form = document.getElementById('edit-appointment-form');
+        form.querySelector('[name="clientName"]').value = appointment.clientName || '';
+        form.querySelector('[name="clientEmail"]').value = appointment.clientEmail || '';
+        form.querySelector('[name="newDate"]').value = appointment.date || '';
+        form.querySelector('[name="newTime"]').value = appointment.time || '';
+        form.querySelector('[name="notes"]').value = appointment.notes || '';
+        
+        // Mostrar modal
+        const modal = new bootstrap.Modal(document.getElementById('editAppointmentModal'));
+        modal.show();
+        
+        console.log("✅ Modal de reagendamento aberto");
+        
+      } catch (error) {
+        console.error("❌ Erro ao abrir reagendamento:", error);
+        showGlobalError("Erro ao abrir reagendamento: " + error.message);
+      }
+    };
+    
+    // Funções auxiliares
+    function showLoginError(form, message) {
+      const error = document.createElement('div');
+      error.className = 'alert alert-danger mt-3';
+      error.textContent = message;
+      form.appendChild(error);
+      console.log("❌ Erro de login:", message);
+    }
+    
+    function showGlobalError(message) {
+      showToast(message, 'danger');
+    }
+    
+    function showGlobalSuccess(message) {
+      showToast(message, 'success');
+    }
+    
+    function showToast(message, type) {
+      const toast = document.createElement('div');
+      toast.className = `alert alert-${type} position-fixed`;
+      toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+      toast.innerHTML = `
+        <div class="d-flex align-items-center">
+          <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+          ${message}
+        </div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    function getStatusColor(status) {
+      const colors = {
+        'pending': 'warning',
+        'confirmed': 'success',
+        'cancelled': 'danger'
+      };
+      return colors[status] || 'secondary';
+    }
+    
+    function getStatusLabel(status) {
+      const labels = {
+        'pending': 'Pendente',
+        'confirmed': 'Confirmado',
+        'cancelled': 'Cancelado'
+      };
+      return labels[status] || 'Pendente';
+    }
+    
+    console.log("✅ Sistema admin novo carregado completamente");
+  </script>
+</body>
+</html>

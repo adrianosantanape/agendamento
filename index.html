@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Fácil - Agendamentos Online</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="home" class="modern-page">
+  <!-- Header moderno -->
+  <header class="modern-header">
+    <nav class="navbar navbar-expand-lg navbar-light py-3">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="index.html">
+          <div class="brand-icon me-2">
+            <i class="bi bi-calendar-heart text-primary"></i>
+          </div>
+          <span class="brand-text">Agenda <strong>Fácil</strong></span>
+        </a>
+        <div class="d-flex gap-2 align-items-center">
+          <a class="btn btn-outline-primary rounded-pill px-3" href="login.html">
+            <i class="bi bi-person me-1"></i> Área do Cliente
+          </a>
+          <a class="btn btn-primary rounded-pill px-3" href="admin.html">
+            <i class="bi bi-gear me-1"></i> Admin
+          </a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Formulário Section -->
+  <section class="form-section py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+          <div class="modern-card">
+            <div class="card-header-modern">
+              <div class="d-flex align-items-center justify-content-between">
+                <div>
+                  <h3 class="h5 fw-semibold mb-1 text-dark">
+                    <i class="bi bi-calendar-plus text-primary me-2"></i>
+                    Novo Agendamento
+                  </h3>
+                  <p class="text-muted small mb-0">Preencha os dados abaixo</p>
+                </div>
+                <div class="status-badge">
+                  <i class="bi bi-circle-fill text-success" style="font-size: 8px;"></i>
+                  <span class="small">Online</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-body p-4">
+              <form id="booking-form">
+                <div class="mb-3">
+                  <label class="form-label fw-medium text-dark">
+                    <i class="bi bi-person text-muted me-1"></i>
+                    Nome completo
+                  </label>
+                  <input type="text" class="form-control form-control-modern" name="clientName" placeholder="Digite seu nome completo" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label fw-medium text-dark">
+                    <i class="bi bi-envelope text-muted me-1"></i>
+                    E-mail
+                  </label>
+                  <input type="email" class="form-control form-control-modern" name="clientEmail" placeholder="seu@email.com" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label fw-medium text-dark">
+                    <i class="bi bi-phone text-muted me-1"></i>
+                    Telefone
+                  </label>
+                  <input type="tel" class="form-control form-control-modern" name="clientPhone" placeholder="(11) 99999-9999" maxlength="15" required>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label fw-medium text-dark">
+                    <i class="bi bi-heart-pulse text-muted me-1"></i>
+                    Tipo de Atendimento
+                  </label>
+                  <select class="form-select form-control-modern" name="service" id="service-select" required>
+                    <option value="">Selecione o tipo de atendimento</option>
+                    <option value="consulta">
+                      🩺 Consulta Médica
+                    </option>
+                    <option value="exame">
+                      🔬 Exame Laboratorial
+                    </option>
+                  </select>
+                </div>
+                
+                <div class="mb-3">
+                  <label class="form-label fw-medium d-flex justify-content-between align-items-center text-dark">
+                    <span>
+                      <i class="bi bi-clock text-muted me-1"></i>
+                      Horário Disponível
+                    </span>
+                    <span class="badge bg-light text-primary" id="slot-counter">Selecione um serviço</span>
+                  </label>
+                  <select class="form-select form-control-modern" name="slotId" id="slot-select" required>
+                    <option value="">Selecione um serviço primeiro</option>
+                  </select>
+                  <div class="alert alert-warning border-0 bg-warning bg-opacity-10 mt-3 d-none" id="slot-empty">
+                    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+                    Nenhum horário disponível no momento para esse serviço.
+                  </div>
+                </div>
+                
+                <div class="mb-4">
+                  <label class="form-label fw-medium text-dark">
+                    <i class="bi bi-chat-text text-muted me-1"></i>
+                    Observações <span class="text-muted">(opcional)</span>
+                  </label>
+                  <textarea class="form-control form-control-modern" name="notes" rows="3" placeholder="Alguma informação importante que devemos saber?"></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-modern w-100 py-3">
+                  <i class="bi bi-check-circle me-2"></i>
+                  Confirmar Agendamento
+                </button>
+                
+                <div class="text-center mt-3">
+                  <small class="text-muted">
+                    <i class="bi bi-shield-lock me-1"></i>
+                    Após confirmar, você recebe um código para acessar sua área do cliente
+                  </small>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer moderno -->
+  <footer class="modern-footer">
+    <div class="container py-4">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <div class="d-flex align-items-center">
+            <div class="brand-icon me-2">
+              <i class="bi bi-calendar-heart text-primary"></i>
+            </div>
+            <span class="fw-semibold">Agenda Fácil</span>
+          </div>
+          <p class="text-muted small mb-0 mt-1">Sistema completo de agendamentos médicos</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <p class="mb-0">&copy; <span id="year"></span> Agenda Fácil. Todos os direitos reservados.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    console.log("Script do formulário carregado");
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("DOM carregado - configurando formulário");
+      
+      // Configurar máscara de telefone brasileiro
+      setupPhoneMask();
+      
+      // Configurar seleção de serviços e horários
+      setupServiceAndSlots();
+      
+      // Configurar envio do formulário
+      setupFormSubmission();
+    });
+    
+    function setupPhoneMask() {
+      const phoneInput = document.querySelector('input[name="clientPhone"]');
+      if (!phoneInput) {
+        console.warn("Campo de telefone não encontrado");
+        return;
+      }
+      
+      console.log("Configurando máscara de telefone...");
+      
+      phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, ''); // Remove tudo que não é dígito
+        
+        // Limita a 11 dígitos (DDD + 9 + 8 dígitos)
+        value = value.substring(0, 11);
+        
+        // Aplica a máscara brasileira
+        if (value.length <= 2) {
+          e.target.value = value;
+        } else if (value.length <= 7) {
+          e.target.value = `(${value.substring(0, 2)}) ${value.substring(2)}`;
+        } else {
+          e.target.value = `(${value.substring(0, 2)}) ${value.substring(2, 7)}-${value.substring(7)}`;
+        }
+      });
+      
+      // Validação em tempo real
+      phoneInput.addEventListener('blur', function(e) {
+        const cleaned = e.target.value.replace(/\D/g, '');
+        if (cleaned.length > 0 && (cleaned.length !== 11 || cleaned.substring(2, 3) !== '9')) {
+          phoneInput.setCustomValidity('Telefone deve ter 11 dígitos com DDD e 9 na frente: (11) 9XXXX-XXXX');
+        } else {
+          phoneInput.setCustomValidity('');
+        }
+      });
+      
+      console.log("Máscara de telefone configurada");
+    }
+    
+    function setupServiceAndSlots() {
+      const serviceSelect = document.getElementById('service-select');
+      const slotSelect = document.getElementById('slot-select');
+      const slotCounter = document.getElementById('slot-counter');
+      const slotEmpty = document.getElementById('slot-empty');
+      
+      if (!serviceSelect || !slotSelect) {
+        console.error("Elementos de serviço ou slot não encontrados");
+        return;
+      }
+      
+      console.log("Configurando seleção de serviços e horários...");
+      
+      function updateSlots() {
+        const selectedService = serviceSelect.value;
+        console.log("Serviço selecionado:", selectedService);
+        
+        if (!selectedService) {
+          slotSelect.disabled = true;
+          slotSelect.innerHTML = '<option value="">Selecione um serviço primeiro</option>';
+          if (slotCounter) slotCounter.textContent = "Selecione um serviço";
+          if (slotEmpty) slotEmpty.classList.add("d-none");
+          return;
+        }
+        
+        // Buscar slots disponíveis
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          console.log("Total de slots:", slots.length);
+          
+          // Filtrar slots disponíveis para o serviço
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          
+          const availableSlots = slots.filter(slot => {
+            if (!slot || slot.isBooked) return false;
+            if (slot.service && slot.service !== selectedService) return false;
+            
+            try {
+              const [year, month, day] = slot.date.split('-');
+              const slotDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+              return slotDate >= today;
+            } catch (error) {
+              console.error("Erro ao processar data do slot:", error);
+              return false;
+            }
+          });
+          
+          // Ordenar por data e hora
+          availableSlots.sort((a, b) => {
+            const dateA = new Date(`${a.date}T${a.time}`);
+            const dateB = new Date(`${b.date}T${b.time}`);
+            return dateA - dateB;
+          });
+          
+          console.log("Slots disponíveis para", selectedService + ":", availableSlots.length);
+          
+          if (availableSlots.length === 0) {
+            slotSelect.disabled = true;
+            slotSelect.innerHTML = '<option value="">Nenhum horário disponível</option>';
+            if (slotCounter) slotCounter.textContent = "Sem horários";
+            if (slotEmpty) slotEmpty.classList.remove("d-none");
+          } else {
+            slotSelect.disabled = false;
+            slotSelect.innerHTML = [
+              '<option value="">Selecione um horário</option>',
+              ...availableSlots.map(slot => {
+                const dateFormatted = formatSlotDate(slot.date);
+                const label = slot.label ? `${slot.label} · ` : "";
+                return `<option value="${slot.id}">${label}${dateFormatted} • ${slot.time}</option>`;
+              })
+            ].join('');
+            
+            if (slotCounter) slotCounter.textContent = `${availableSlots.length} disponíveis`;
+            if (slotEmpty) slotEmpty.classList.add("d-none");
+          }
+          
+        } catch (error) {
+          console.error("Erro ao carregar slots:", error);
+          slotSelect.disabled = true;
+          slotSelect.innerHTML = '<option value="">Erro ao carregar horários</option>';
+          if (slotCounter) slotCounter.textContent = "Erro";
+        }
+      }
+      
+      function formatSlotDate(dateStr) {
+        try {
+          const [year, month, day] = dateStr.split('-');
+          const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+          return date.toLocaleDateString('pt-BR', {
+            weekday: 'short',
+            day: '2-digit',
+            month: 'short'
+          });
+        } catch (error) {
+          return dateStr;
+        }
+      }
+      
+      // Event listener para mudança de serviço
+      serviceSelect.addEventListener('change', updateSlots);
+      
+      // Carregar slots inicial
+      updateSlots();
+      
+      console.log("Seleção de serviços e horários configurada");
+    }
+    
+    function setupFormSubmission() {
+      const form = document.getElementById('booking-form');
+      if (!form) {
+        console.error("Formulário não encontrado");
+        return;
+      }
+      
+      console.log("Configurando envio do formulário...");
+      
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Formulário submetido");
+        
+        // Remove alertas anteriores
+        const alerts = form.querySelectorAll('.alert');
+        alerts.forEach(alert => alert.remove());
+        
+        const formData = new FormData(form);
+        const slotId = formData.get('slotId');
+        
+        if (!slotId) {
+          showError("Por favor, selecione um horário disponível.");
+          return;
+        }
+        
+        // Buscar slot selecionado
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const selectedSlot = slots.find(slot => slot.id === slotId);
+          
+          if (!selectedSlot || selectedSlot.isBooked) {
+            showError("Horário não disponível. Por favor, selecione outro horário.");
+            setupServiceAndSlots(); // Atualizar lista
+            return;
+          }
+          
+          // Validar telefone
+          const phone = formData.get('clientPhone').trim();
+          if (phone) {
+            const cleaned = phone.replace(/\D/g, '');
+            if (cleaned.length !== 11 || cleaned.substring(2, 3) !== '9') {
+              showError("Telefone deve ter formato brasileiro: (11) 9XXXX-XXXX");
+              return;
+            }
+          }
+          
+          // Criar agendamento
+          const appointment = {
+            id: 'appointment_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+            code: generateCode(),
+            clientName: formData.get('clientName').trim(),
+            clientEmail: formData.get('clientEmail').trim().toLowerCase(),
+            clientPhone: phone,
+            service: formData.get('service'),
+            slotId: selectedSlot.id,
+            slotLabel: selectedSlot.label,
+            date: selectedSlot.date,
+            time: selectedSlot.time,
+            notes: formData.get('notes')?.trim() || "",
+            status: "pending",
+            createdAt: new Date().toISOString()
+          };
+          
+          // Criar/atualizar paciente automaticamente
+          const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+          let existingPatient = patients.find(p => p.email === appointment.clientEmail);
+          
+          if (!existingPatient) {
+            // Criar novo paciente
+            const newPatient = {
+              id: 'patient_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+              name: appointment.clientName,
+              email: appointment.clientEmail,
+              phone: appointment.clientPhone,
+              birthDate: '',
+              gender: '',
+              address: '',
+              city: '',
+              zipCode: '',
+              medicalNotes: '',
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+            
+            patients.push(newPatient);
+            localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+            console.log("Novo paciente criado automaticamente:", newPatient.name);
+          } else {
+            // Atualizar dados do paciente existente se necessário
+            let updated = false;
+            if (existingPatient.phone !== appointment.clientPhone && appointment.clientPhone) {
+              existingPatient.phone = appointment.clientPhone;
+              updated = true;
+            }
+            if (updated) {
+              existingPatient.updatedAt = new Date().toISOString();
+              localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+              console.log("Dados do paciente atualizados:", existingPatient.name);
+            }
+          }
+          
+          // Salvar agendamento
+          const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+          appointments.push(appointment);
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          // Marcar slot como reservado
+          selectedSlot.isBooked = true;
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+          
+          // Limpar formulário
+          form.reset();
+          
+          // Atualizar slots
+          setupServiceAndSlots();
+          
+          // Mostrar sucesso
+          const success = document.createElement('div');
+          success.className = 'alert alert-success mt-3';
+          success.innerHTML = `
+            <strong>Agendamento realizado com sucesso!</strong><br>
+            Seu código de acompanhamento: <strong class="badge bg-success">${appointment.code}</strong><br>
+            <small>Use este código para acessar sua área do cliente.</small>
+          `;
+          form.appendChild(success);
+          
+          console.log("Agendamento criado:", appointment);
+          
+        } catch (error) {
+          console.error("Erro ao criar agendamento:", error);
+          showError("Erro ao processar agendamento. Tente novamente.");
+        }
+      });
+      
+      function showError(message) {
+        const error = document.createElement('div');
+        error.className = 'alert alert-danger mt-3';
+        error.textContent = message;
+        form.appendChild(error);
+      }
+      
+      function generateCode() {
+        const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        let code = "";
+        for (let i = 0; i < 6; i++) {
+          code += alphabet[Math.floor(Math.random() * alphabet.length)];
+        }
+        return code;
+      }
+      
+      console.log("Envio do formulário configurado");
+    }
+  </script>
+  
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+

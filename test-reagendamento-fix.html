@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Correção de Reagendamento</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Correção de Reagendamento</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Criar Teste Específico</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-test-scenario" class="btn btn-primary w-100 mb-2">
+              Criar Cenário de Teste
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>2. Simular Ações</h5>
+          </div>
+          <div class="card-body">
+            <button id="simulate-confirm" class="btn btn-success w-100 mb-2">
+              Simular Confirmação
+            </button>
+            <button id="simulate-reschedule" class="btn btn-info w-100 mb-2">
+              Simular Reagendamento
+            </button>
+            <button id="check-history" class="btn btn-secondary w-100 mb-2">
+              Verificar Histórico
+            </button>
+            <div id="action-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>3. Verificação Detalhada</h5>
+          </div>
+          <div class="card-body">
+            <div id="detailed-check"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>4. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <small class="text-muted">Teste as ações reais no painel</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let testAppointmentId = null;
+    let testPatientEmail = null;
+    
+    // Criar cenário de teste
+    document.getElementById('create-test-scenario').addEventListener('click', function() {
+      try {
+        // Limpar dados
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Criar paciente de teste
+        const testPatient = {
+          id: 'test_patient_' + Date.now(),
+          name: 'Maria Teste Silva',
+          email: 'maria.teste@email.com',
+          phone: '(11) 99999-8888',
+          address: 'Rua de Teste, 123',
+          observations: 'Paciente para teste de reagendamento',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        testPatientEmail = testPatient.email;
+        
+        // Criar slot
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const testSlot = {
+          id: 'test_slot_' + Date.now(),
+          date: tomorrow.toISOString().split('T')[0],
+          time: '10:00',
+          label: 'Consulta de Teste',
+          service: 'consulta',
+          isBooked: true,
+          createdAt: new Date().toISOString()
+        };
+        
+        // Criar agendamento
+        const testAppointment = {
+          id: 'test_appointment_' + Date.now(),
+          code: 'TEST123',
+          clientName: testPatient.name,
+          clientEmail: testPatient.email,
+          clientPhone: testPatient.phone,
+          service: 'consulta',
+          slotId: testSlot.id,
+          slotLabel: testSlot.label,
+          date: testSlot.date,
+          time: testSlot.time,
+          notes: 'Agendamento para teste',
+          status: 'pending',
+          createdAt: new Date().toISOString()
+          // Propositalmente SEM updatedAt
+        };
+        
+        testAppointmentId = testAppointment.id;
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_patients', JSON.stringify([testPatient]));
+        localStorage.setItem('agenda_facil_slots', JSON.stringify([testSlot]));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify([testAppointment]));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Cenário criado!</strong><br>
+            Paciente: ${testPatient.name}<br>
+            Email: ${testPatient.email}<br>
+            Agendamento: ${testSlot.date} às ${testSlot.time}<br>
+            Status: Pendente (sem reagendamento)
+          </div>
+        `;
+        
+        checkCurrentHistory();
+        console.log("✅ Cenário de teste criado");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Simular confirmação
+    document.getElementById('simulate-confirm').addEventListener('click', function() {
+      if (!testAppointmentId) {
+        document.getElementById('action-result').innerHTML = 
+          '<div class="alert alert-warning">Crie o cenário de teste primeiro</div>';
+        return;
+      }
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(a => a.id === testAppointmentId);
+        
+        if (appointment) {
+          appointment.status = 'confirmed';
+          appointment.confirmedAt = new Date().toISOString();
+          // NÃO adicionar updatedAt para confirmação simples
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          document.getElementById('action-result').innerHTML = `
+            <div class="alert alert-success">
+              ✅ Agendamento confirmado!<br>
+              <small>Status mudou para 'confirmed' mas SEM contar como reagendamento</small>
+            </div>
+          `;
+          
+          checkCurrentHistory();
+          console.log("✅ Confirmação simulada (sem reagendamento)");
+        }
+        
+      } catch (error) {
+        document.getElementById('action-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Simular reagendamento
+    document.getElementById('simulate-reschedule').addEventListener('click', function() {
+      if (!testAppointmentId) {
+        document.getElementById('action-result').innerHTML = 
+          '<div class="alert alert-warning">Crie o cenário de teste primeiro</div>';
+        return;
+      }
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const appointment = appointments.find(a => a.id === testAppointmentId);
+        
+        if (appointment) {
+          // Salvar dados originais
+          const originalDate = appointment.date;
+          const originalTime = appointment.time;
+          
+          // Nova data (2 dias depois)
+          const newDate = new Date();
+          newDate.setDate(newDate.getDate() + 3);
+          const newDateStr = newDate.toISOString().split('T')[0];
+          const newTime = '14:00';
+          
+          // Marcar como reagendamento REAL
+          appointment.originalDate = originalDate;
+          appointment.originalTime = originalTime;
+          appointment.date = newDateStr;
+          appointment.time = newTime;
+          appointment.rescheduleReason = 'Reagendado pelo administrador';
+          appointment.rescheduledAt = new Date().toISOString();
+          appointment.updatedAt = new Date().toISOString();
+          
+          localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+          
+          document.getElementById('action-result').innerHTML = `
+            <div class="alert alert-info">
+              ✅ Reagendamento simulado!<br>
+              De: ${originalDate} às ${originalTime}<br>
+              Para: ${newDateStr} às ${newTime}<br>
+              <small>Agora DEVE contar como reagendamento</small>
+            </div>
+          `;
+          
+          checkCurrentHistory();
+          console.log("✅ Reagendamento simulado (deve contar)");
+        }
+        
+      } catch (error) {
+        document.getElementById('action-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Verificar histórico
+    document.getElementById('check-history').addEventListener('click', checkCurrentHistory);
+    
+    function checkCurrentHistory() {
+      if (!testPatientEmail) {
+        document.getElementById('detailed-check').innerHTML = 
+          '<div class="alert alert-warning">Crie o cenário de teste primeiro</div>';
+        return;
+      }
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patientAppointments = appointments.filter(a => 
+          a.clientEmail.toLowerCase().trim() === testPatientEmail.toLowerCase().trim()
+        );
+        
+        const total = patientAppointments.length;
+        const confirmed = patientAppointments.filter(a => a.status === 'confirmed').length;
+        const cancelled = patientAppointments.filter(a => a.status === 'cancelled').length;
+        const pending = patientAppointments.filter(a => a.status === 'pending').length;
+        
+        // Contar reagendamentos CORRETAMENTE
+        const rescheduled = patientAppointments.filter(a => {
+          return a.rescheduleReason || // Marcado explicitamente como reagendado
+                 (a.updatedAt && 
+                  a.updatedAt !== a.createdAt && 
+                  a.originalDate && // Tinha data original diferente
+                  (a.originalDate !== a.date || a.originalTime !== a.time));
+        }).length;
+        
+        document.getElementById('detailed-check').innerHTML = `
+          <div class="alert alert-info">
+            <strong>📊 Histórico Atual:</strong><br>
+            Total: ${total}<br>
+            Confirmados: ${confirmed}<br>
+            Pendentes: ${pending}<br>
+            Cancelados: ${cancelled}<br>
+            <strong>Reagendados: ${rescheduled}</strong>
+          </div>
+          
+          <h6>Detalhes dos Agendamentos:</h6>
+          ${patientAppointments.map(app => `
+            <div class="card mb-2">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <strong>Status: ${app.status}</strong><br>
+                    <small>Data: ${app.date} às ${app.time}</small><br>
+                    <small>Criado: ${new Date(app.createdAt).toLocaleString('pt-BR')}</small><br>
+                    ${app.updatedAt ? `<small>Atualizado: ${new Date(app.updatedAt).toLocaleString('pt-BR')}</small><br>` : ''}
+                    ${app.confirmedAt ? `<small class="text-success">Confirmado: ${new Date(app.confirmedAt).toLocaleString('pt-BR')}</small><br>` : ''}
+                    ${app.rescheduledAt ? `<small class="text-warning">Reagendado: ${new Date(app.rescheduledAt).toLocaleString('pt-BR')}</small><br>` : ''}
+                  </div>
+                  <div class="text-end">
+                    <span class="badge ${app.rescheduleReason ? 'bg-warning' : 'bg-secondary'}">
+                      ${app.rescheduleReason ? 'REAGENDADO' : 'NORMAL'}
+                    </span>
+                  </div>
+                </div>
+                ${app.originalDate ? `
+                  <div class="mt-2 p-2 bg-warning bg-opacity-10 rounded">
+                    <small>
+                      <strong>Reagendamento:</strong><br>
+                      Original: ${app.originalDate} às ${app.originalTime}<br>
+                      Atual: ${app.date} às ${app.time}<br>
+                      Motivo: ${app.rescheduleReason}
+                    </small>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `).join('')}
+        `;
+        
+        console.log("📊 Histórico verificado:", {
+          total, confirmed, cancelled, pending, rescheduled
+        });
+        
+      } catch (error) {
+        document.getElementById('detailed-check').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    }
+    
+    console.log("🧪 Página de teste de correção carregada");
+  </script>
+</body>
+</html>

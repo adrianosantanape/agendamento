@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste CRUD Completo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container-fluid mt-3">
+    <h1 class="text-center mb-4">Teste CRUD - Sistema de Agendamentos</h1>
+    
+    <div class="row">
+      <!-- Coluna 1: Slots -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📅 Slots (Horários)</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-slots-create" class="btn btn-primary btn-sm w-100 mb-2">
+              ➕ Criar Slots
+            </button>
+            <button id="test-slots-read" class="btn btn-info btn-sm w-100 mb-2">
+              👁️ Listar Slots
+            </button>
+            <button id="test-slots-delete" class="btn btn-danger btn-sm w-100 mb-2">
+              🗑️ Deletar Primeiro
+            </button>
+            <div id="slots-result" style="max-height: 200px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Coluna 2: Appointments -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0">📋 Agendamentos</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-appointments-create" class="btn btn-success btn-sm w-100 mb-2">
+              ➕ Criar Agendamento
+            </button>
+            <button id="test-appointments-read" class="btn btn-info btn-sm w-100 mb-2">
+              👁️ Listar Agendamentos
+            </button>
+            <button id="test-appointments-update" class="btn btn-warning btn-sm w-100 mb-2">
+              ✏️ Confirmar Primeiro
+            </button>
+            <button id="test-appointments-delete" class="btn btn-danger btn-sm w-100 mb-2">
+              🗑️ Deletar Primeiro
+            </button>
+            <div id="appointments-result" style="max-height: 200px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Coluna 3: Patients -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">👥 Pacientes</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-patients-create" class="btn btn-warning btn-sm w-100 mb-2">
+              ➕ Criar Paciente
+            </button>
+            <button id="test-patients-read" class="btn btn-info btn-sm w-100 mb-2">
+              👁️ Listar Pacientes
+            </button>
+            <button id="test-patients-update" class="btn btn-secondary btn-sm w-100 mb-2">
+              ✏️ Atualizar Primeiro
+            </button>
+            <button id="test-patients-delete" class="btn btn-danger btn-sm w-100 mb-2">
+              🗑️ Deletar Primeiro
+            </button>
+            <div id="patients-result" style="max-height: 200px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Coluna 4: Sessions -->
+      <div class="col-lg-3">
+        <div class="card">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0">🔐 Sessões</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-session-client" class="btn btn-info btn-sm w-100 mb-2">
+              👤 Login Cliente
+            </button>
+            <button id="test-session-admin" class="btn btn-warning btn-sm w-100 mb-2">
+              🛡️ Login Admin
+            </button>
+            <button id="test-session-check" class="btn btn-secondary btn-sm w-100 mb-2">
+              🔍 Verificar Sessões
+            </button>
+            <button id="test-session-clear" class="btn btn-danger btn-sm w-100 mb-2">
+              🚪 Logout Tudo
+            </button>
+            <div id="sessions-result" style="max-height: 200px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Seção de Testes Integrados -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">🔄 Testes Integrados</h5>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-2">
+                <button id="test-full-flow" class="btn btn-success w-100 mb-2">
+                  🚀 Fluxo Completo
+                </button>
+              </div>
+              <div class="col-md-2">
+                <button id="test-reschedule" class="btn btn-primary w-100 mb-2">
+                  🔄 Reagendamento
+                </button>
+              </div>
+              <div class="col-md-2">
+                <button id="test-cancel" class="btn btn-warning w-100 mb-2">
+                  ❌ Cancelamento
+                </button>
+              </div>
+              <div class="col-md-2">
+                <button id="clear-all-data" class="btn btn-danger w-100 mb-2">
+                  🧹 Limpar Tudo
+                </button>
+              </div>
+              <div class="col-md-2">
+                <a href="admin.html" class="btn btn-outline-primary w-100 mb-2" target="_blank">
+                  🏢 Admin
+                </a>
+              </div>
+              <div class="col-md-2">
+                <a href="index.html" class="btn btn-outline-success w-100 mb-2" target="_blank">
+                  🏠 Home
+                </a>
+              </div>
+            </div>
+            <div id="integrated-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Logs -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h6 class="mb-0">📝 Logs de Teste</h6>
+          </div>
+          <div class="card-body">
+            <div id="test-logs" style="max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; background: #f8f9fa; padding: 10px;">
+              <div class="text-muted">Logs aparecerão aqui...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sistema de logs
+    function log(message, type = 'info') {
+      const logsContainer = document.getElementById('test-logs');
+      const timestamp = new Date().toLocaleTimeString();
+      const logEntry = document.createElement('div');
+      logEntry.className = `text-${type === 'error' ? 'danger' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : 'info'}`;
+      logEntry.innerHTML = `[${timestamp}] ${message}`;
+      logsContainer.appendChild(logEntry);
+      logsContainer.scrollTop = logsContainer.scrollHeight;
+      console.log(message);
+    }
+    
+    // CRUD - SLOTS
+    document.getElementById('test-slots-create').addEventListener('click', function() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const newSlot = {
+          id: 'test_slot_' + Date.now(),
+          date: tomorrow.toISOString().split('T')[0],
+          time: '10:00',
+          label: 'Slot de Teste',
+          service: 'consulta',
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        };
+        
+        slots.push(newSlot);
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        
+        log(`✅ SLOT CRIADO: ${newSlot.label} - ${newSlot.date} ${newSlot.time}`, 'success');
+        document.getElementById('slots-result').innerHTML = `<div class="alert alert-success">Slot criado! Total: ${slots.length}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO CRIAR SLOT: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-slots-read').addEventListener('click', function() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        
+        document.getElementById('slots-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>Total: ${slots.length} slots</strong><br>
+            Disponíveis: ${slots.filter(s => !s.isBooked).length}<br>
+            Reservados: ${slots.filter(s => s.isBooked).length}
+          </div>
+          ${slots.slice(-3).map(slot => `
+            <div class="card mb-1">
+              <div class="card-body py-1">
+                <small>
+                  <strong>${slot.label}</strong><br>
+                  ${slot.date} ${slot.time} - ${slot.service}<br>
+                  Status: ${slot.isBooked ? 'Reservado' : 'Disponível'}
+                </small>
+              </div>
+            </div>
+          `).join('')}
+        `;
+        
+        log(`📖 SLOTS LISTADOS: ${slots.length} encontrados`, 'info');
+        
+      } catch (error) {
+        log(`❌ ERRO LISTAR SLOTS: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-slots-delete').addEventListener('click', function() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        
+        if (slots.length === 0) {
+          document.getElementById('slots-result').innerHTML = '<div class="alert alert-warning">Nenhum slot para deletar</div>';
+          return;
+        }
+        
+        const deletedSlot = slots.shift(); // Remove primeiro
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        
+        log(`🗑️ SLOT DELETADO: ${deletedSlot.label}`, 'warning');
+        document.getElementById('slots-result').innerHTML = `<div class="alert alert-warning">Slot deletado! Restam: ${slots.length}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO DELETAR SLOT: ${error.message}`, 'error');
+      }
+    });
+    
+    // CRUD - APPOINTMENTS
+    document.getElementById('test-appointments-create').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const availableSlot = slots.find(s => !s.isBooked);
+        
+        if (!availableSlot) {
+          document.getElementById('appointments-result').innerHTML = '<div class="alert alert-warning">Nenhum slot disponível</div>';
+          return;
+        }
+        
+        const newAppointment = {
+          id: 'test_appointment_' + Date.now(),
+          code: generateCode(),
+          clientName: 'Cliente Teste ' + (appointments.length + 1),
+          clientEmail: `cliente${appointments.length + 1}@teste.com`,
+          clientPhone: '(11) 99999-' + String(1000 + appointments.length).padStart(4, '0'),
+          service: availableSlot.service,
+          slotId: availableSlot.id,
+          slotLabel: availableSlot.label,
+          date: availableSlot.date,
+          time: availableSlot.time,
+          notes: 'Agendamento de teste',
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        };
+        
+        // Criar paciente automaticamente
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const newPatient = {
+          id: 'test_patient_' + Date.now(),
+          name: newAppointment.clientName,
+          email: newAppointment.clientEmail,
+          phone: newAppointment.clientPhone,
+          birthDate: '',
+          gender: '',
+          address: '',
+          city: '',
+          zipCode: '',
+          medicalNotes: '',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        patients.push(newPatient);
+        appointments.push(newAppointment);
+        availableSlot.isBooked = true;
+        
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        
+        log(`✅ AGENDAMENTO CRIADO: ${newAppointment.clientName} - ${newAppointment.code}`, 'success');
+        log(`✅ PACIENTE CRIADO: ${newPatient.name}`, 'success');
+        
+        document.getElementById('appointments-result').innerHTML = `
+          <div class="alert alert-success">
+            Agendamento criado!<br>
+            Cliente: ${newAppointment.clientName}<br>
+            Código: ${newAppointment.code}<br>
+            Total: ${appointments.length}
+          </div>
+        `;
+        
+      } catch (error) {
+        log(`❌ ERRO CRIAR AGENDAMENTO: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-appointments-read').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        const pending = appointments.filter(a => a.status === 'pending').length;
+        const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+        const cancelled = appointments.filter(a => a.status === 'cancelled').length;
+        
+        document.getElementById('appointments-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>Total: ${appointments.length}</strong><br>
+            Pendentes: ${pending}<br>
+            Confirmados: ${confirmed}<br>
+            Cancelados: ${cancelled}
+          </div>
+          ${appointments.slice(-3).map(app => `
+            <div class="card mb-1">
+              <div class="card-body py-1">
+                <small>
+                  <strong>${app.clientName}</strong> (${app.code})<br>
+                  ${app.date} ${app.time} - ${app.service}<br>
+                  Status: ${app.status}
+                </small>
+              </div>
+            </div>
+          `).join('')}
+        `;
+        
+        log(`📖 AGENDAMENTOS LISTADOS: ${appointments.length} encontrados`, 'info');
+        
+      } catch (error) {
+        log(`❌ ERRO LISTAR AGENDAMENTOS: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-appointments-update').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const pendingAppointment = appointments.find(a => a.status === 'pending');
+        
+        if (!pendingAppointment) {
+          document.getElementById('appointments-result').innerHTML = '<div class="alert alert-warning">Nenhum agendamento pendente</div>';
+          return;
+        }
+        
+        pendingAppointment.status = 'confirmed';
+        pendingAppointment.updatedAt = new Date().toISOString();
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        log(`✏️ AGENDAMENTO CONFIRMADO: ${pendingAppointment.clientName}`, 'success');
+        document.getElementById('appointments-result').innerHTML = `<div class="alert alert-success">Agendamento confirmado: ${pendingAppointment.clientName}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO CONFIRMAR AGENDAMENTO: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-appointments-delete').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          document.getElementById('appointments-result').innerHTML = '<div class="alert alert-warning">Nenhum agendamento para deletar</div>';
+          return;
+        }
+        
+        const deletedAppointment = appointments.shift();
+        
+        // Liberar slot se existir
+        if (deletedAppointment.slotId) {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const slot = slots.find(s => s.id === deletedAppointment.slotId);
+          if (slot) {
+            slot.isBooked = false;
+            localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+          }
+        }
+        
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        log(`🗑️ AGENDAMENTO DELETADO: ${deletedAppointment.clientName}`, 'warning');
+        document.getElementById('appointments-result').innerHTML = `<div class="alert alert-warning">Agendamento deletado! Restam: ${appointments.length}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO DELETAR AGENDAMENTO: ${error.message}`, 'error');
+      }
+    });
+    
+    // CRUD - PATIENTS
+    document.getElementById('test-patients-create').addEventListener('click', function() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        const newPatient = {
+          id: 'test_patient_' + Date.now(),
+          name: 'Paciente Teste ' + (patients.length + 1),
+          email: `paciente${patients.length + 1}@teste.com`,
+          phone: '(11) 98888-' + String(1000 + patients.length).padStart(4, '0'),
+          birthDate: '1990-01-01',
+          gender: 'masculino',
+          address: 'Rua Teste, 123',
+          city: 'São Paulo',
+          zipCode: '01234-567',
+          medicalNotes: 'Paciente de teste',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        patients.push(newPatient);
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        log(`✅ PACIENTE CRIADO: ${newPatient.name}`, 'success');
+        document.getElementById('patients-result').innerHTML = `<div class="alert alert-success">Paciente criado: ${newPatient.name}<br>Total: ${patients.length}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO CRIAR PACIENTE: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-patients-read').addEventListener('click', function() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        document.getElementById('patients-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>Total: ${patients.length} pacientes</strong>
+          </div>
+          ${patients.slice(-3).map(patient => `
+            <div class="card mb-1">
+              <div class="card-body py-1">
+                <small>
+                  <strong>${patient.name}</strong><br>
+                  ${patient.email}<br>
+                  ${patient.phone}
+                </small>
+              </div>
+            </div>
+          `).join('')}
+        `;
+        
+        log(`📖 PACIENTES LISTADOS: ${patients.length} encontrados`, 'info');
+        
+      } catch (error) {
+        log(`❌ ERRO LISTAR PACIENTES: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-patients-update').addEventListener('click', function() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        if (patients.length === 0) {
+          document.getElementById('patients-result').innerHTML = '<div class="alert alert-warning">Nenhum paciente para atualizar</div>';
+          return;
+        }
+        
+        const patient = patients[0];
+        patient.phone = '(11) 99999-0000'; // Atualizar telefone
+        patient.updatedAt = new Date().toISOString();
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        log(`✏️ PACIENTE ATUALIZADO: ${patient.name}`, 'success');
+        document.getElementById('patients-result').innerHTML = `<div class="alert alert-success">Paciente atualizado: ${patient.name}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO ATUALIZAR PACIENTE: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-patients-delete').addEventListener('click', function() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        if (patients.length === 0) {
+          document.getElementById('patients-result').innerHTML = '<div class="alert alert-warning">Nenhum paciente para deletar</div>';
+          return;
+        }
+        
+        const deletedPatient = patients.shift();
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        log(`🗑️ PACIENTE DELETADO: ${deletedPatient.name}`, 'warning');
+        document.getElementById('patients-result').innerHTML = `<div class="alert alert-warning">Paciente deletado! Restam: ${patients.length}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO DELETAR PACIENTE: ${error.message}`, 'error');
+      }
+    });
+    
+    // SESSIONS
+    document.getElementById('test-session-client').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const activeAppointment = appointments.find(a => a.status !== 'cancelled');
+        
+        if (!activeAppointment) {
+          document.getElementById('sessions-result').innerHTML = '<div class="alert alert-warning">Nenhum agendamento ativo</div>';
+          return;
+        }
+        
+        const sessionData = {
+          id: activeAppointment.id,
+          timestamp: Date.now()
+        };
+        
+        sessionStorage.setItem('agenda_current_client', JSON.stringify(sessionData));
+        
+        log(`🔐 SESSÃO CLIENTE CRIADA: ${activeAppointment.clientName}`, 'success');
+        document.getElementById('sessions-result').innerHTML = `<div class="alert alert-success">Login cliente: ${activeAppointment.clientName}</div>`;
+        
+      } catch (error) {
+        log(`❌ ERRO LOGIN CLIENTE: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-session-admin').addEventListener('click', function() {
+      try {
+        const sessionData = {
+          email: 'admin@agendafacil.com',
+          timestamp: Date.now()
+        };
+        
+        sessionStorage.setItem('agenda_admin_session', JSON.stringify(sessionData));
+        
+        log(`🛡️ SESSÃO ADMIN CRIADA`, 'success');
+        document.getElementById('sessions-result').innerHTML = '<div class="alert alert-warning">Login admin realizado</div>';
+        
+      } catch (error) {
+        log(`❌ ERRO LOGIN ADMIN: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-session-check').addEventListener('click', function() {
+      try {
+        const clientSession = sessionStorage.getItem('agenda_current_client');
+        const adminSession = sessionStorage.getItem('agenda_admin_session');
+        
+        document.getElementById('sessions-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>Sessões Ativas:</strong><br>
+            Cliente: ${clientSession ? '✅ Logado' : '❌ Deslogado'}<br>
+            Admin: ${adminSession ? '✅ Logado' : '❌ Deslogado'}
+          </div>
+        `;
+        
+        log(`🔍 SESSÕES VERIFICADAS - Cliente: ${!!clientSession}, Admin: ${!!adminSession}`, 'info');
+        
+      } catch (error) {
+        log(`❌ ERRO VERIFICAR SESSÕES: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('test-session-clear').addEventListener('click', function() {
+      sessionStorage.clear();
+      log(`🚪 TODAS AS SESSÕES LIMPAS`, 'warning');
+      document.getElementById('sessions-result').innerHTML = '<div class="alert alert-warning">Todas as sessões removidas</div>';
+    });
+    
+    // TESTES INTEGRADOS
+    document.getElementById('test-full-flow').addEventListener('click', function() {
+      log(`🚀 INICIANDO TESTE DE FLUXO COMPLETO`, 'info');
+      
+      try {
+        // 1. Limpar dados
+        localStorage.clear();
+        sessionStorage.clear();
+        log(`🧹 Dados limpos`, 'info');
+        
+        // 2. Criar slot
+        const slot = {
+          id: 'flow_slot_' + Date.now(),
+          date: new Date(Date.now() + 24*60*60*1000).toISOString().split('T')[0],
+          time: '14:00',
+          label: 'Consulta Teste',
+          service: 'consulta',
+          isBooked: false,
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('agenda_facil_slots', JSON.stringify([slot]));
+        log(`📅 Slot criado: ${slot.date} ${slot.time}`, 'success');
+        
+        // 3. Criar agendamento
+        const appointment = {
+          id: 'flow_appointment_' + Date.now(),
+          code: 'FLOW123',
+          clientName: 'João Teste Fluxo',
+          clientEmail: 'joao.fluxo@teste.com',
+          clientPhone: '(11) 99999-1234',
+          service: 'consulta',
+          slotId: slot.id,
+          slotLabel: slot.label,
+          date: slot.date,
+          time: slot.time,
+          notes: 'Teste de fluxo completo',
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        };
+        
+        // 4. Criar paciente
+        const patient = {
+          id: 'flow_patient_' + Date.now(),
+          name: appointment.clientName,
+          email: appointment.clientEmail,
+          phone: appointment.clientPhone,
+          birthDate: '1985-06-15',
+          gender: 'masculino',
+          address: 'Rua do Teste, 123',
+          city: 'São Paulo',
+          zipCode: '01234-567',
+          medicalNotes: 'Paciente de teste de fluxo',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        slot.isBooked = true;
+        
+        localStorage.setItem('agenda_facil_slots', JSON.stringify([slot]));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify([appointment]));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify([patient]));
+        
+        // 5. Criar sessão cliente
+        const sessionData = {
+          id: appointment.id,
+          timestamp: Date.now()
+        };
+        sessionStorage.setItem('agenda_current_client', JSON.stringify(sessionData));
+        
+        log(`✅ FLUXO COMPLETO CRIADO`, 'success');
+        log(`👤 Cliente: ${appointment.clientName} (${appointment.code})`, 'success');
+        log(`📅 Agendamento: ${appointment.date} ${appointment.time}`, 'success');
+        log(`🔐 Sessão criada`, 'success');
+        
+        document.getElementById('integrated-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>🚀 Fluxo Completo Criado!</strong><br>
+            Cliente: ${appointment.clientName}<br>
+            Código: ${appointment.code}<br>
+            Data: ${appointment.date} às ${appointment.time}<br>
+            <hr>
+            <small>
+              Agora você pode:<br>
+              • Ir para <a href="dashboard.html" target="_blank">Dashboard</a><br>
+              • Ir para <a href="admin.html" target="_blank">Admin</a><br>
+              • Fazer <a href="login.html" target="_blank">Login</a> com: ${appointment.clientEmail} / ${appointment.code}
+            </small>
+          </div>
+        `;
+        
+      } catch (error) {
+        log(`❌ ERRO NO FLUXO COMPLETO: ${error.message}`, 'error');
+      }
+    });
+    
+    document.getElementById('clear-all-data').addEventListener('click', function() {
+      localStorage.clear();
+      sessionStorage.clear();
+      log(`🧹 TODOS OS DADOS LIMPOS`, 'warning');
+      
+      // Limpar resultados
+      document.getElementById('slots-result').innerHTML = '';
+      document.getElementById('appointments-result').innerHTML = '';
+      document.getElementById('patients-result').innerHTML = '';
+      document.getElementById('sessions-result').innerHTML = '';
+      document.getElementById('integrated-result').innerHTML = '<div class="alert alert-info">Dados limpos</div>';
+    });
+    
+    function generateCode() {
+      const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      return code;
+    }
+    
+    log(`🔧 Sistema de teste CRUD carregado`, 'info');
+  </script>
+</body>
+</html>

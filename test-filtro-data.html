@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Filtro por Data</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Filtro por Data - Admin</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Criar Dados Distribuídos</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-distributed-data" class="btn btn-primary w-100 mb-2">
+              Criar Agendamentos em Várias Datas
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>2. Teste de Filtros</h5>
+          </div>
+          <div class="card-body">
+            <button id="filter-today" class="btn btn-info w-100 mb-2">
+              Filtrar Hoje
+            </button>
+            <button id="filter-tomorrow" class="btn btn-success w-100 mb-2">
+              Filtrar Amanhã
+            </button>
+            <button id="filter-specific" class="btn btn-secondary w-100 mb-2">
+              Filtrar Data Específica
+            </button>
+            <div id="filter-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>3. Distribuição por Datas</h5>
+          </div>
+          <div class="card-body">
+            <div id="date-distribution"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>4. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <small class="text-muted">Use os filtros de data na seção de agendamentos</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Criar dados distribuídos em várias datas
+    document.getElementById('create-distributed-data').addEventListener('click', function() {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        const slots = [];
+        const appointments = [];
+        const patients = [];
+        const today = new Date();
+        
+        // Criar agendamentos distribuídos em 7 dias
+        const clientsData = [
+          { name: 'João Silva', email: 'joao@teste.com', phone: '(11) 99999-1111' },
+          { name: 'Maria Santos', email: 'maria@teste.com', phone: '(21) 98888-2222' },
+          { name: 'Pedro Costa', email: 'pedro@teste.com', phone: '(31) 97777-3333' },
+          { name: 'Ana Oliveira', email: 'ana@teste.com', phone: '(41) 96666-4444' },
+          { name: 'Carlos Pereira', email: 'carlos@teste.com', phone: '(51) 95555-5555' }
+        ];
+        
+        // Distribuir agendamentos em 7 dias
+        for (let day = 0; day < 7; day++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() + day);
+          const dateStr = date.toISOString().split('T')[0];
+          
+          // 2-4 agendamentos por dia
+          const appointmentsPerDay = 2 + (day % 3);
+          
+          for (let i = 0; i < appointmentsPerDay; i++) {
+            const client = clientsData[i % clientsData.length];
+            const hour = 8 + i;
+            const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+            
+            // Criar slot
+            const slot = {
+              id: `slot_${day}_${i}_${Date.now()}`,
+              date: dateStr,
+              time: timeStr,
+              label: `Horário ${hour}h`,
+              service: i % 2 === 0 ? 'consulta' : 'exame',
+              isBooked: true,
+              createdAt: new Date().toISOString()
+            };
+            
+            slots.push(slot);
+            
+            // Criar agendamento
+            const appointment = {
+              id: `appointment_${day}_${i}_${Date.now()}`,
+              code: `D${day}${i}${Date.now().toString().slice(-3)}`,
+              clientName: `${client.name} (Dia ${day + 1})`,
+              clientEmail: `${client.email.split('@')[0]}.dia${day + 1}@teste.com`,
+              clientPhone: client.phone,
+              service: slot.service,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              date: slot.date,
+              time: slot.time,
+              notes: `Agendamento do dia ${day + 1}`,
+              status: ['pending', 'confirmed', 'cancelled'][i % 3],
+              createdAt: new Date(Date.now() - (day * 24 * 60 * 60 * 1000)).toISOString(),
+              rescheduleCount: 0
+            };
+            
+            appointments.push(appointment);
+            
+            // Criar paciente se não existir
+            const patientEmail = appointment.clientEmail;
+            if (!patients.find(p => p.email === patientEmail)) {
+              const patient = {
+                id: `patient_${day}_${i}_${Date.now()}`,
+                name: appointment.clientName,
+                email: patientEmail,
+                phone: client.phone,
+                address: `Rua Dia ${day + 1}, ${(i + 1) * 100}`,
+                observations: `Paciente do dia ${day + 1}`,
+                createdAt: new Date(Date.now() - (day * 24 * 60 * 60 * 1000)).toISOString(),
+                updatedAt: new Date().toISOString()
+              };
+              
+              patients.push(patient);
+            }
+          }
+        }
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Dados distribuídos criados!</strong><br>
+            ${appointments.length} agendamentos<br>
+            ${patients.length} pacientes<br>
+            Distribuídos em 7 dias
+          </div>
+        `;
+        
+        showDateDistribution();
+        console.log("✅ Dados distribuídos criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Filtros de teste
+    document.getElementById('filter-today').addEventListener('click', function() {
+      const today = new Date().toISOString().split('T')[0];
+      testDateFilter(today, 'hoje');
+    });
+    
+    document.getElementById('filter-tomorrow').addEventListener('click', function() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowStr = tomorrow.toISOString().split('T')[0];
+      testDateFilter(tomorrowStr, 'amanhã');
+    });
+    
+    document.getElementById('filter-specific').addEventListener('click', function() {
+      const date = prompt('Digite uma data (YYYY-MM-DD):');
+      if (date) {
+        testDateFilter(date, 'data específica');
+      }
+    });
+    
+    function testDateFilter(date, label) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const filtered = appointments.filter(a => a.date === date);
+        
+        document.getElementById('filter-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>📅 Filtro para ${label} (${date}):</strong><br>
+            ${filtered.length} agendamento${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}<br>
+            <hr>
+            ${filtered.map(app => `
+              <div class="small mb-1">
+                • ${app.clientName} - ${app.time} (${app.service}) - ${app.status}
+              </div>
+            `).join('')}
+            ${filtered.length === 0 ? '<div class="small text-muted">Nenhum agendamento nesta data</div>' : ''}
+          </div>
+        `;
+        
+        console.log(`📅 Filtro testado para ${date}:`, filtered.length, 'agendamentos');
+        
+      } catch (error) {
+        document.getElementById('filter-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    }
+    
+    function showDateDistribution() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Agrupar por data
+        const dateGroups = {};
+        appointments.forEach(app => {
+          const date = app.date;
+          if (!dateGroups[date]) {
+            dateGroups[date] = [];
+          }
+          dateGroups[date].push(app);
+        });
+        
+        // Ordenar datas
+        const sortedDates = Object.keys(dateGroups).sort();
+        
+        document.getElementById('date-distribution').innerHTML = `
+          <h6>📊 Distribuição por Data:</h6>
+          ${sortedDates.map(date => {
+            const dayAppointments = dateGroups[date];
+            const isToday = date === new Date().toISOString().split('T')[0];
+            
+            return `
+              <div class="card mb-2 ${isToday ? 'border-primary' : ''}">
+                <div class="card-body py-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>${formatDate(date)}</strong>
+                      ${isToday ? '<span class="badge bg-primary ms-1">Hoje</span>' : ''}
+                      <br>
+                      <small class="text-muted">${dayAppointments.length} agendamentos</small>
+                    </div>
+                    <div class="text-end">
+                      <div class="small">
+                        <span class="text-success">✓${dayAppointments.filter(a => a.status === 'confirmed').length}</span>
+                        <span class="text-warning ms-1">⏳${dayAppointments.filter(a => a.status === 'pending').length}</span>
+                        <span class="text-danger ms-1">✗${dayAppointments.filter(a => a.status === 'cancelled').length}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao mostrar distribuição:", error);
+      }
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    // Mostrar distribuição inicial
+    showDateDistribution();
+    
+    console.log("📅 Página de teste de filtro por data carregada");
+  </script>
+</body>
+</html>

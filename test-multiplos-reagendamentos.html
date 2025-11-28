@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Múltiplos Reagendamentos</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Múltiplos Reagendamentos</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Setup</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-scenario" class="btn btn-primary w-100 mb-2">
+              Criar Cenário
+            </button>
+            <button id="login-client" class="btn btn-info w-100 mb-2">
+              Login Cliente
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>2. Simular Reagendamentos</h5>
+          </div>
+          <div class="card-body">
+            <button id="simulate-reschedule-1" class="btn btn-success w-100 mb-2">
+              1º Reagendamento
+            </button>
+            <button id="simulate-reschedule-2" class="btn btn-success w-100 mb-2">
+              2º Reagendamento
+            </button>
+            <button id="simulate-reschedule-3" class="btn btn-success w-100 mb-2">
+              3º Reagendamento
+            </button>
+            <button id="check-count" class="btn btn-secondary w-100 mb-2">
+              Verificar Contagem
+            </button>
+            <div id="test-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Histórico Detalhado</h5>
+          </div>
+          <div class="card-body">
+            <div id="detailed-history"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let testClientEmail = 'cliente.multiplo@teste.com';
+    let testAppointmentId = null;
+    
+    // Criar cenário
+    document.getElementById('create-scenario').addEventListener('click', function() {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Criar slots abundantes
+        const slots = [];
+        const today = new Date();
+        
+        for (let i = 1; i <= 10; i++) {
+          const date = new Date(today);
+          date.setDate(date.getDate() + i);
+          
+          const slot = {
+            id: `slot_${i}_${Date.now()}`,
+            date: date.toISOString().split('T')[0],
+            time: `${8 + (i % 8)}:00`,
+            label: `Horário ${i}`,
+            service: 'consulta',
+            isBooked: i === 1, // Apenas o primeiro reservado
+            createdAt: new Date().toISOString()
+          };
+          
+          slots.push(slot);
+        }
+        
+        // Criar paciente
+        const testPatient = {
+          id: 'test_patient_' + Date.now(),
+          name: 'João Múltiplos Reagendamentos',
+          email: testClientEmail,
+          phone: '(11) 99999-7777',
+          address: 'Rua Múltiplos, 123',
+          observations: 'Cliente que reagenda várias vezes',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        
+        // Criar agendamento inicial
+        const testAppointment = {
+          id: 'test_appointment_' + Date.now(),
+          code: 'MULTI123',
+          clientName: testPatient.name,
+          clientEmail: testPatient.email,
+          clientPhone: testPatient.phone,
+          service: 'consulta',
+          slotId: slots[0].id,
+          slotLabel: slots[0].label,
+          date: slots[0].date,
+          time: slots[0].time,
+          notes: 'Agendamento para teste de múltiplos reagendamentos',
+          status: 'pending',
+          createdAt: new Date().toISOString(),
+          rescheduleCount: 0 // Inicializar contador
+        };
+        
+        testAppointmentId = testAppointment.id;
+        
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify([testPatient]));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify([testAppointment]));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            ✅ Cenário criado!<br>
+            Cliente: ${testPatient.name}<br>
+            Agendamento inicial: ${testAppointment.date} às ${testAppointment.time}<br>
+            Contador de reagendamentos: ${testAppointment.rescheduleCount}
+          </div>
+        `;
+        
+        updateDetailedHistory();
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login cliente
+    document.getElementById('login-client').addEventListener('click', function() {
+      if (!testAppointmentId) return;
+      
+      sessionStorage.setItem('agenda_current_client', JSON.stringify({
+        id: testAppointmentId,
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-info">✅ Login cliente realizado!</div>';
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Simular reagendamentos
+    document.getElementById('simulate-reschedule-1').addEventListener('click', () => simulateReschedule(1));
+    document.getElementById('simulate-reschedule-2').addEventListener('click', () => simulateReschedule(2));
+    document.getElementById('simulate-reschedule-3').addEventListener('click', () => simulateReschedule(3));
+    
+    function simulateReschedule(rescheduleNumber) {
+      if (!testAppointmentId) {
+        document.getElementById('test-result').innerHTML = 
+          '<div class="alert alert-warning">Crie o cenário primeiro</div>';
+        return;
+      }
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        
+        const appointment = appointments.find(a => a.id === testAppointmentId);
+        if (!appointment) return;
+        
+        // Encontrar slot disponível
+        const availableSlot = slots.find(s => !s.isBooked && s.id !== appointment.slotId);
+        if (!availableSlot) {
+          document.getElementById('test-result').innerHTML = 
+            '<div class="alert alert-warning">Nenhum slot disponível</div>';
+          return;
+        }
+        
+        // Salvar dados originais (apenas na primeira vez)
+        if (!appointment.originalDate) {
+          appointment.originalDate = appointment.date;
+          appointment.originalTime = appointment.time;
+        }
+        
+        // Liberar slot antigo
+        const oldSlot = slots.find(s => s.id === appointment.slotId);
+        if (oldSlot) oldSlot.isBooked = false;
+        
+        // Reservar novo slot
+        availableSlot.isBooked = true;
+        
+        // Incrementar contador
+        if (!appointment.rescheduleCount) appointment.rescheduleCount = 0;
+        appointment.rescheduleCount++;
+        
+        // Atualizar agendamento
+        appointment.slotId = availableSlot.id;
+        appointment.date = availableSlot.date;
+        appointment.time = availableSlot.time;
+        appointment.rescheduleReason = `Reagendamento ${rescheduleNumber} - Teste`;
+        appointment.rescheduledAt = new Date().toISOString();
+        appointment.updatedAt = new Date().toISOString();
+        
+        // Salvar
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        document.getElementById('test-result').innerHTML = `
+          <div class="alert alert-success">
+            ✅ ${rescheduleNumber}º Reagendamento simulado!<br>
+            Nova data: ${appointment.date} às ${appointment.time}<br>
+            Contador: ${appointment.rescheduleCount}
+          </div>
+        `;
+        
+        updateDetailedHistory();
+        
+      } catch (error) {
+        document.getElementById('test-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    }
+    
+    // Verificar contagem
+    document.getElementById('check-count').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const clientAppointments = appointments.filter(a => 
+          a.clientEmail.toLowerCase().trim() === testClientEmail.toLowerCase().trim()
+        );
+        
+        // Contar total de reagendamentos
+        const totalReschedules = clientAppointments.reduce((total, a) => {
+          if (a.rescheduleCount && a.rescheduleCount > 0) {
+            return total + a.rescheduleCount;
+          }
+          return total;
+        }, 0);
+        
+        const total = clientAppointments.length;
+        const confirmed = clientAppointments.filter(a => a.status === 'confirmed').length;
+        const cancelled = clientAppointments.filter(a => a.status === 'cancelled').length;
+        
+        document.getElementById('test-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>📊 Contagem Final:</strong><br>
+            Total agendamentos: ${total}<br>
+            Confirmados: ${confirmed}<br>
+            <strong>Total reagendamentos: ${totalReschedules}</strong><br>
+            Cancelados: ${cancelled}<br>
+            <hr>
+            <small>
+              ${totalReschedules > 1 ? 
+                '✅ Múltiplos reagendamentos contabilizados!' : 
+                '⚠️ Deveria mostrar mais de 1 reagendamento'
+              }
+            </small>
+          </div>
+        `;
+        
+        updateDetailedHistory();
+        
+      } catch (error) {
+        document.getElementById('test-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    function updateDetailedHistory() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const clientAppointments = appointments.filter(a => 
+          a.clientEmail.toLowerCase().trim() === testClientEmail.toLowerCase().trim()
+        );
+        
+        document.getElementById('detailed-history').innerHTML = `
+          <h6>Agendamentos do Cliente:</h6>
+          ${clientAppointments.map((app, index) => `
+            <div class="card mb-2">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <strong>Agendamento ${index + 1}</strong><br>
+                    <small>Data atual: ${app.date} às ${app.time}</small><br>
+                    <small>Status: ${app.status}</small><br>
+                    ${app.originalDate ? `<small class="text-muted">Original: ${app.originalDate} às ${app.originalTime}</small><br>` : ''}
+                    ${app.rescheduleReason ? `<small class="text-info">Último motivo: ${app.rescheduleReason}</small><br>` : ''}
+                    <small>Criado: ${new Date(app.createdAt).toLocaleString('pt-BR')}</small><br>
+                    ${app.updatedAt ? `<small>Última atualização: ${new Date(app.updatedAt).toLocaleString('pt-BR')}</small>` : ''}
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-primary">${app.rescheduleCount || 0}</span><br>
+                    <small class="text-muted">Reagendamentos</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          
+          ${clientAppointments.length === 0 ? 
+            '<div class="alert alert-info">Nenhum agendamento encontrado</div>' : 
+            ''
+          }
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao atualizar histórico detalhado:", error);
+      }
+    }
+    
+    // Atualizar inicial
+    updateDetailedHistory();
+    
+    console.log("🧪 Página de teste de múltiplos reagendamentos carregada");
+  </script>
+</body>
+</html>

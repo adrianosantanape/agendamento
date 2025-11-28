@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Completo do Filtro</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>🧪 Teste Completo do Filtro de Data</h1>
+    <p class="text-muted">Verificando funcionamento com agendamentos novos e antigos</p>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-header bg-primary text-white">
+            <h5>1. Setup de Dados de Teste</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-mixed-data" class="btn btn-primary w-100 mb-2">
+              📅 Criar Agendamentos (Novos + Antigos)
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              🔐 Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-info text-white">
+            <h5>2. Verificar Dados</h5>
+          </div>
+          <div class="card-body">
+            <button id="check-data" class="btn btn-info w-100 mb-2">
+              🔍 Verificar Agendamentos
+            </button>
+            <div id="check-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-success text-white">
+            <h5>3. Testar Filtro</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <label class="form-label">Selecione uma data para filtrar:</label>
+              <input type="date" class="form-control" id="test-date-filter">
+            </div>
+            <button id="apply-test-filter" class="btn btn-success w-100 mb-2">
+              ✅ Aplicar Filtro
+            </button>
+            <button id="clear-test-filter" class="btn btn-secondary w-100 mb-2">
+              🗑️ Limpar Filtro
+            </button>
+            <div id="filter-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card mb-3">
+          <div class="card-header bg-warning text-dark">
+            <h5>4. Estatísticas</h5>
+          </div>
+          <div class="card-body">
+            <div id="stats-display"></div>
+          </div>
+        </div>
+        
+        <div class="card mb-3">
+          <div class="card-header bg-danger text-white">
+            <h5>5. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-danger w-100 mb-2" target="_blank">
+              🚀 Abrir Painel Admin
+            </a>
+            <small class="text-muted">
+              <strong>Como testar:</strong><br>
+              1. Execute o setup acima<br>
+              2. Vá para o painel admin<br>
+              3. Use o filtro de data<br>
+              4. Verifique se todos os agendamentos aparecem corretamente
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Função para normalizar data (mesma do admin.html)
+    function normalizeDate(dateValue) {
+      if (!dateValue) return null;
+      
+      try {
+        if (typeof dateValue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+          return dateValue;
+        }
+        
+        const date = new Date(dateValue);
+        if (isNaN(date.getTime())) {
+          return null;
+        }
+        
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      } catch (error) {
+        return null;
+      }
+    }
+    
+    // Criar dados mistos (novos e antigos)
+    document.getElementById('create-mixed-data').addEventListener('click', function() {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        const slots = [];
+        const appointments = [];
+        const patients = [];
+        const today = new Date();
+        
+        // Criar agendamentos em diferentes datas (passadas, hoje, futuras)
+        const datesToCreate = [];
+        
+        // 10 datas passadas (últimos 10 dias)
+        for (let day = -10; day < 0; day++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() + day);
+          datesToCreate.push({
+            date: date.toISOString().split('T')[0],
+            isPast: true
+          });
+        }
+        
+        // Hoje
+        datesToCreate.push({
+          date: today.toISOString().split('T')[0],
+          isToday: true
+        });
+        
+        // 10 datas futuras (próximos 10 dias)
+        for (let day = 1; day <= 10; day++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() + day);
+          datesToCreate.push({
+            date: date.toISOString().split('T')[0],
+            isFuture: true
+          });
+        }
+        
+        let appointmentId = 1;
+        
+        datesToCreate.forEach((dateInfo, index) => {
+          const dateStr = dateInfo.date;
+          const appointmentsPerDay = 1 + (index % 4); // 1-4 agendamentos por dia
+          
+          for (let i = 0; i < appointmentsPerDay; i++) {
+            const hour = 8 + (i * 2);
+            const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+            const service = i % 2 === 0 ? 'consulta' : 'exame';
+            
+            // Criar slot
+            const slot = {
+              id: `slot_${appointmentId}_${Date.now()}`,
+              date: dateStr,
+              time: timeStr,
+              label: `Horário ${hour}h`,
+              service: service,
+              isBooked: true,
+              createdAt: new Date().toISOString()
+            };
+            
+            slots.push(slot);
+            
+            // Criar agendamento (alguns com formatos diferentes para testar normalização)
+            let appointmentDate = dateStr;
+            
+            // Simular alguns agendamentos com datas em formatos diferentes
+            if (index % 5 === 0 && i === 0) {
+              // Alguns agendamentos com data como objeto Date serializado
+              const dateObj = new Date(dateStr);
+              appointmentDate = dateObj.toISOString().split('T')[0];
+            }
+            
+            const appointment = {
+              id: `appointment_${appointmentId}_${Date.now()}`,
+              code: `T${String(appointmentId).padStart(4, '0')}${Math.random().toString(36).substr(2, 3).toUpperCase()}`,
+              clientName: `Cliente Teste ${appointmentId}`,
+              clientEmail: `cliente.${appointmentId}@teste.com`,
+              clientPhone: `(11) 9999${String(appointmentId).padStart(4, '0')}`,
+              service: service,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              date: appointmentDate, // Pode estar em diferentes formatos
+              time: timeStr,
+              notes: dateInfo.isPast ? `Agendamento passado (${Math.abs(index - 10)} dias atrás)` : 
+                     dateInfo.isToday ? 'Agendamento de hoje' : 
+                     `Agendamento futuro (${index - 10} dias à frente)`,
+              status: dateInfo.isPast ? 
+                     (i % 3 === 0 ? 'cancelled' : 'confirmed') : 
+                     (i % 3 === 2 ? 'cancelled' : i % 2 === 0 ? 'confirmed' : 'pending'),
+              createdAt: dateInfo.isPast ? 
+                         new Date(Date.now() - (Math.abs(index - 10) * 24 * 60 * 60 * 1000)).toISOString() :
+                         new Date().toISOString(),
+              rescheduleCount: 0
+            };
+            
+            appointments.push(appointment);
+            
+            // Criar paciente
+            const patient = {
+              id: `patient_${appointmentId}_${Date.now()}`,
+              name: appointment.clientName,
+              email: appointment.clientEmail,
+              phone: appointment.clientPhone,
+              address: `Rua Teste ${appointmentId}`,
+              observations: `Paciente de teste ${appointmentId}`,
+              createdAt: appointment.createdAt,
+              updatedAt: new Date().toISOString()
+            };
+            
+            patients.push(patient);
+            appointmentId++;
+          }
+        });
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Dados de teste criados!</strong><br>
+            📅 ${datesToCreate.length} datas diferentes<br>
+            📋 ${appointments.length} agendamentos<br>
+            👥 ${patients.length} pacientes<br>
+            ⏰ ${slots.length} slots<br>
+            <hr>
+            <small>
+              • ${datesToCreate.filter(d => d.isPast).length} datas passadas<br>
+              • 1 data de hoje<br>
+              • ${datesToCreate.filter(d => d.isFuture).length} datas futuras
+            </small>
+          </div>
+        `;
+        
+        updateStats();
+        console.log("✅ Dados de teste criados:", appointments.length, "agendamentos");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+        console.error("❌ Erro ao criar dados:", error);
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Verificar dados
+    document.getElementById('check-data').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Agrupar por data
+        const dateGroups = {};
+        const dateFormats = {};
+        
+        appointments.forEach(app => {
+          const date = app.date;
+          const normalized = normalizeDate(date);
+          
+          if (!dateGroups[normalized]) {
+            dateGroups[normalized] = [];
+            dateFormats[normalized] = new Set();
+          }
+          
+          dateGroups[normalized].push(app);
+          dateFormats[normalized].add(date);
+        });
+        
+        const sortedDates = Object.keys(dateGroups).sort();
+        
+        let html = `
+          <div class="alert alert-info">
+            <strong>📊 Verificação de Dados:</strong><br>
+            Total de agendamentos: ${appointments.length}<br>
+            Datas únicas: ${sortedDates.length}<br>
+            <hr>
+            <strong>Agendamentos por Data:</strong><br>
+        `;
+        
+        sortedDates.forEach(date => {
+          const apps = dateGroups[date];
+          const formats = Array.from(dateFormats[date]);
+          const needsNormalization = formats.length > 1 || formats[0] !== date;
+          
+          html += `
+            <div class="mb-2 p-2 border rounded ${needsNormalization ? 'bg-warning bg-opacity-25' : ''}">
+              <strong>${date}</strong> - ${apps.length} agendamento(s)
+              ${needsNormalization ? '<span class="badge bg-warning">Precisa normalização</span>' : ''}
+              ${formats.length > 1 ? `<br><small>Formatos encontrados: ${formats.join(', ')}</small>` : ''}
+            </div>
+          `;
+        });
+        
+        html += '</div>';
+        
+        document.getElementById('check-result').innerHTML = html;
+        
+      } catch (error) {
+        document.getElementById('check-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Aplicar filtro de teste
+    document.getElementById('apply-test-filter').addEventListener('click', function() {
+      const selectedDate = document.getElementById('test-date-filter').value;
+      
+      if (!selectedDate) {
+        document.getElementById('filter-result').innerHTML = 
+          '<div class="alert alert-warning">⚠️ Selecione uma data primeiro</div>';
+        return;
+      }
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const normalizedFilter = normalizeDate(selectedDate);
+        
+        if (!normalizedFilter) {
+          document.getElementById('filter-result').innerHTML = 
+            '<div class="alert alert-danger">❌ Data inválida</div>';
+          return;
+        }
+        
+        // Filtrar agendamentos
+        const filtered = appointments.filter(app => {
+          const appDate = normalizeDate(app.date);
+          return appDate === normalizedFilter;
+        });
+        
+        document.getElementById('filter-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Filtro Aplicado!</strong><br>
+            Data: ${normalizedFilter}<br>
+            Agendamentos encontrados: ${filtered.length} de ${appointments.length}<br>
+            <hr>
+            <strong>Detalhes:</strong><br>
+            ${filtered.length > 0 ? filtered.map(app => `
+              <div class="small mb-1">
+                • ${app.clientName} - ${app.time} (${app.service}) - ${app.status}
+                <br><small class="text-muted">Data original: ${app.date}</small>
+              </div>
+            `).join('') : '<em>Nenhum agendamento encontrado</em>'}
+          </div>
+        `;
+        
+        console.log("✅ Filtro de teste aplicado:", normalizedFilter, filtered.length, "agendamentos");
+        
+      } catch (error) {
+        document.getElementById('filter-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Limpar filtro
+    document.getElementById('clear-test-filter').addEventListener('click', function() {
+      document.getElementById('test-date-filter').value = '';
+      document.getElementById('filter-result').innerHTML = 
+        '<div class="alert alert-secondary">🗑️ Filtro limpo</div>';
+    });
+    
+    // Atualizar estatísticas
+    function updateStats() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Agrupar por data
+        const dateGroups = {};
+        appointments.forEach(app => {
+          const normalized = normalizeDate(app.date);
+          if (normalized) {
+            if (!dateGroups[normalized]) {
+              dateGroups[normalized] = [];
+            }
+            dateGroups[normalized].push(app);
+          }
+        });
+        
+        const sortedDates = Object.keys(dateGroups).sort();
+        const pastDates = sortedDates.filter(d => d < today).length;
+        const futureDates = sortedDates.filter(d => d > today).length;
+        const todayCount = dateGroups[today] ? dateGroups[today].length : 0;
+        
+        const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+        const pending = appointments.filter(a => a.status === 'pending').length;
+        const cancelled = appointments.filter(a => a.status === 'cancelled').length;
+        
+        document.getElementById('stats-display').innerHTML = `
+          <div class="row text-center">
+            <div class="col-6 mb-2">
+              <div class="card bg-secondary bg-opacity-10">
+                <div class="card-body py-2">
+                  <h6 class="text-secondary mb-0">${pastDates}</h6>
+                  <small>Datas Passadas</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="card bg-primary bg-opacity-10">
+                <div class="card-body py-2">
+                  <h6 class="text-primary mb-0">${todayCount}</h6>
+                  <small>Hoje</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="card bg-success bg-opacity-10">
+                <div class="card-body py-2">
+                  <h6 class="text-success mb-0">${futureDates}</h6>
+                  <small>Datas Futuras</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 mb-2">
+              <div class="card bg-info bg-opacity-10">
+                <div class="card-body py-2">
+                  <h6 class="text-info mb-0">${sortedDates.length}</h6>
+                  <small>Datas Únicas</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="small">
+            <strong>Status:</strong><br>
+            ✓ Confirmados: ${confirmed}<br>
+            ⏳ Pendentes: ${pending}<br>
+            ✗ Cancelados: ${cancelled}
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao atualizar estatísticas:", error);
+      }
+    }
+    
+    // Atualizar estatísticas ao carregar
+    updateStats();
+    
+    console.log("🧪 Página de teste de filtro carregada");
+  </script>
+</body>
+</html>

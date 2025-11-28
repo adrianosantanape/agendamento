@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Calendário de Filtro</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Calendário de Filtro por Data</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Setup de Dados</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-calendar-data" class="btn btn-primary w-100 mb-2">
+              Criar Agendamentos em 15 Datas
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>2. Teste do Calendário</h5>
+          </div>
+          <div class="card-body">
+            <button id="open-calendar-modal" class="btn btn-info w-100 mb-2">
+              📅 Abrir Calendário
+            </button>
+            <div class="alert alert-info">
+              <strong>📋 Como testar:</strong><br>
+              1. Execute o setup acima<br>
+              2. Abra o calendário<br>
+              3. Veja as datas disponíveis<br>
+              4. Clique em uma data<br>
+              5. Aplique o filtro<br>
+              6. Vá para o admin e veja o resultado
+            </div>
+            <div id="test-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>3. Datas com Agendamentos</h5>
+          </div>
+          <div class="card-body">
+            <div id="dates-overview"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>4. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <small class="text-muted">
+              Vá em "Histórico por Data" → "Ver Histórico" → Clique em "Filtrar" em qualquer data
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Calendário (Cópia para Teste) -->
+  <div class="modal fade" id="testDatePickerModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-calendar3 me-2"></i>Escolher Data para Filtrar
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Selecione uma data:</label>
+            <input type="date" class="form-control form-control-lg" id="test-calendar-picker">
+          </div>
+          
+          <div class="mb-3">
+            <h6>Datas com Agendamentos:</h6>
+            <div id="test-available-dates" style="max-height: 200px; overflow-y: auto;">
+              <!-- Datas disponíveis serão inseridas aqui -->
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-6">
+              <button class="btn btn-info w-100" onclick="selectTestDate('today')">
+                <i class="bi bi-calendar-day"></i> Hoje
+              </button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-success w-100" onclick="selectTestDate('tomorrow')">
+                <i class="bi bi-calendar-plus"></i> Amanhã
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="test-apply-filter">
+            <i class="bi bi-funnel"></i> Aplicar Filtro
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Criar dados para teste do calendário
+    document.getElementById('create-calendar-data').addEventListener('click', function() {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        const slots = [];
+        const appointments = [];
+        const patients = [];
+        const today = new Date();
+        
+        // Criar agendamentos em 15 datas diferentes
+        for (let day = -5; day <= 9; day++) { // 5 dias passados + hoje + 9 futuros
+          const date = new Date(today);
+          date.setDate(today.getDate() + day);
+          const dateStr = date.toISOString().split('T')[0];
+          
+          // 1-3 agendamentos por dia
+          const appointmentsPerDay = 1 + (Math.abs(day) % 3);
+          
+          for (let i = 0; i < appointmentsPerDay; i++) {
+            const hour = 8 + (i * 2);
+            const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+            
+            // Criar slot
+            const slot = {
+              id: `slot_${day}_${i}_${Date.now()}`,
+              date: dateStr,
+              time: timeStr,
+              label: `Horário ${hour}h`,
+              service: i % 2 === 0 ? 'consulta' : 'exame',
+              isBooked: true,
+              createdAt: new Date().toISOString()
+            };
+            
+            slots.push(slot);
+            
+            // Criar agendamento
+            const appointment = {
+              id: `appointment_${day}_${i}_${Date.now()}`,
+              code: `D${day}${i}${Math.random().toString(36).substr(2, 3).toUpperCase()}`,
+              clientName: `Cliente ${Math.abs(day) + 1}.${i + 1}`,
+              clientEmail: `cliente.${Math.abs(day)}.${i}@teste.com`,
+              clientPhone: `(11) 9999${Math.abs(day)}-${String(1000 + i).padStart(4, '0')}`,
+              service: slot.service,
+              slotId: slot.id,
+              slotLabel: slot.label,
+              date: slot.date,
+              time: slot.time,
+              notes: day < 0 ? `Agendamento passado (${Math.abs(day)} dias atrás)` : 
+                     day === 0 ? 'Agendamento de hoje' : 
+                     `Agendamento futuro (${day} dias à frente)`,
+              status: day < 0 ? 
+                     (i % 3 === 0 ? 'cancelled' : 'confirmed') : // Passado: mais confirmados
+                     (i % 3 === 2 ? 'cancelled' : i % 2 === 0 ? 'confirmed' : 'pending'), // Futuro: variado
+              createdAt: new Date(Date.now() - (Math.abs(day) * 24 * 60 * 60 * 1000)).toISOString(),
+              rescheduleCount: 0
+            };
+            
+            appointments.push(appointment);
+            
+            // Criar paciente
+            const patient = {
+              id: `patient_${day}_${i}_${Date.now()}`,
+              name: appointment.clientName,
+              email: appointment.clientEmail,
+              phone: appointment.clientPhone,
+              address: `Rua ${Math.abs(day) + 1}, ${(i + 1) * 100}`,
+              observations: `Paciente do dia ${day === 0 ? 'atual' : day < 0 ? 'passado' : 'futuro'}`,
+              createdAt: appointment.createdAt,
+              updatedAt: new Date().toISOString()
+            };
+            
+            patients.push(patient);
+          }
+        }
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ Dados do calendário criados!</strong><br>
+            ${appointments.length} agendamentos<br>
+            ${patients.length} pacientes<br>
+            Distribuídos em 15 datas<br>
+            <small>(5 passadas + hoje + 9 futuras)</small>
+          </div>
+        `;
+        
+        showDatesOverview();
+        console.log("✅ Dados para teste de calendário criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Abrir modal de calendário de teste
+    document.getElementById('open-calendar-modal').addEventListener('click', function() {
+      loadTestAvailableDates();
+      
+      const modal = new bootstrap.Modal(document.getElementById('testDatePickerModal'));
+      modal.show();
+    });
+    
+    // Configurar modal de teste
+    document.getElementById('test-apply-filter').addEventListener('click', function() {
+      const selectedDate = document.getElementById('test-calendar-picker').value;
+      
+      if (!selectedDate) {
+        alert('Por favor, selecione uma data.');
+        return;
+      }
+      
+      // Simular aplicação do filtro
+      const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+      const filtered = appointments.filter(a => a.date === selectedDate);
+      
+      document.getElementById('test-result').innerHTML = `
+        <div class="alert alert-success">
+          <strong>✅ Filtro aplicado!</strong><br>
+          Data: ${formatDate(selectedDate)}<br>
+          Agendamentos encontrados: ${filtered.length}<br>
+          <hr>
+          ${filtered.map(app => `
+            <div class="small mb-1">
+              • ${app.clientName} - ${app.time} (${app.service}) - ${app.status}
+            </div>
+          `).join('')}
+        </div>
+      `;
+      
+      // Fechar modal
+      const modal = bootstrap.Modal.getInstance(document.getElementById('testDatePickerModal'));
+      modal.hide();
+      
+      console.log("✅ Filtro de teste aplicado:", selectedDate);
+    });
+    
+    // Funções para o modal de teste
+    window.selectTestDate = function(type) {
+      const picker = document.getElementById('test-calendar-picker');
+      
+      let selectedDate;
+      if (type === 'today') {
+        selectedDate = new Date().toISOString().split('T')[0];
+      } else if (type === 'tomorrow') {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        selectedDate = tomorrow.toISOString().split('T')[0];
+      }
+      
+      if (selectedDate && picker) {
+        picker.value = selectedDate;
+        loadTestAvailableDates();
+      }
+    };
+    
+    function loadTestAvailableDates() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const availableDates = document.getElementById('test-available-dates');
+        const selectedDate = document.getElementById('test-calendar-picker').value;
+        
+        if (!availableDates) return;
+        
+        // Agrupar por data
+        const dateGroups = {};
+        appointments.forEach(app => {
+          const date = app.date;
+          if (!dateGroups[date]) {
+            dateGroups[date] = [];
+          }
+          dateGroups[date].push(app);
+        });
+        
+        const sortedDates = Object.keys(dateGroups).sort((a, b) => b.localeCompare(a));
+        
+        availableDates.innerHTML = sortedDates.map(date => {
+          const dayAppointments = dateGroups[date];
+          const total = dayAppointments.length;
+          const isSelected = date === selectedDate;
+          
+          return `
+            <div class="card mb-2 ${isSelected ? 'border-primary bg-primary bg-opacity-10' : ''}" 
+                 style="cursor: pointer;" 
+                 onclick="selectDateFromTestList('${date}')">
+              <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>${formatDate(date)}</strong>
+                    <br>
+                    <small class="text-muted">${total} agendamentos</small>
+                  </div>
+                  ${isSelected ? '<i class="bi bi-check-circle text-primary"></i>' : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+      } catch (error) {
+        console.error("Erro ao carregar datas de teste:", error);
+      }
+    }
+    
+    window.selectDateFromTestList = function(date) {
+      const picker = document.getElementById('test-calendar-picker');
+      if (picker) {
+        picker.value = date;
+        loadTestAvailableDates();
+      }
+    };
+    
+    function showDatesOverview() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        // Agrupar por data
+        const dateGroups = {};
+        appointments.forEach(app => {
+          const date = app.date;
+          if (!dateGroups[date]) {
+            dateGroups[date] = [];
+          }
+          dateGroups[date].push(app);
+        });
+        
+        const sortedDates = Object.keys(dateGroups).sort();
+        const today = new Date().toISOString().split('T')[0];
+        
+        document.getElementById('dates-overview').innerHTML = `
+          <h6>📊 Visão Geral das Datas:</h6>
+          <div class="row mb-3">
+            <div class="col-4">
+              <div class="card bg-info bg-opacity-10">
+                <div class="card-body py-2 text-center">
+                  <h6 class="text-info mb-0">${sortedDates.filter(d => d < today).length}</h6>
+                  <small>Passadas</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="card bg-primary bg-opacity-10">
+                <div class="card-body py-2 text-center">
+                  <h6 class="text-primary mb-0">${dateGroups[today] ? dateGroups[today].length : 0}</h6>
+                  <small>Hoje</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="card bg-success bg-opacity-10">
+                <div class="card-body py-2 text-center">
+                  <h6 class="text-success mb-0">${sortedDates.filter(d => d > today).length}</h6>
+                  <small>Futuras</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div style="max-height: 300px; overflow-y: auto;">
+            ${sortedDates.map(date => {
+              const dayAppointments = dateGroups[date];
+              const isToday = date === today;
+              const isPast = date < today;
+              
+              return `
+                <div class="card mb-1 ${isToday ? 'border-primary' : isPast ? 'border-secondary' : 'border-success'}">
+                  <div class="card-body py-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <small>
+                          <strong>${formatDate(date)}</strong>
+                          ${isToday ? '<span class="badge bg-primary ms-1">Hoje</span>' : ''}
+                          ${isPast ? '<span class="badge bg-secondary ms-1">Passado</span>' : ''}
+                        </small>
+                      </div>
+                      <small class="text-muted">${dayAppointments.length} agendamentos</small>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao mostrar visão geral:", error);
+      }
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    // Mostrar visão geral inicial
+    showDatesOverview();
+    
+    console.log("📅 Página de teste de calendário carregada");
+  </script>
+</body>
+</html>

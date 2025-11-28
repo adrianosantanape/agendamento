@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Edição e Histórico</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste de Edição e Histórico</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Setup de Dados</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-test-data" class="btn btn-primary w-100 mb-2">
+              Criar Dados de Teste
+            </button>
+            <button id="create-admin-session" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>2. Teste de Histórico</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-history-popup" class="btn btn-info w-100 mb-2">
+              Abrir Histórico de Cliente
+            </button>
+            <div id="history-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>3. Teste de Edição</h5>
+          </div>
+          <div class="card-body">
+            <button id="test-edit-modal" class="btn btn-success w-100 mb-2">
+              Abrir Modal de Edição
+            </button>
+            <button id="test-edit-save" class="btn btn-outline-success w-100 mb-2">
+              Simular Salvamento
+            </button>
+            <div id="edit-result"></div>
+          </div>
+        </div>
+        
+        <div class="card mt-3">
+          <div class="card-header">
+            <h5>4. Links</h5>
+          </div>
+          <div class="card-body">
+            <a href="admin.html" class="btn btn-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <a href="dashboard.html" class="btn btn-secondary w-100 mb-2" target="_blank">
+              Abrir Dashboard Cliente
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Dados Atuais</h5>
+          </div>
+          <div class="card-body">
+            <div id="current-data"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Histórico (para teste) -->
+  <div class="modal fade" id="testHistoryModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <i class="bi bi-clock-history me-2"></i>
+            Histórico do Cliente
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="test-history-content">
+          <!-- Conteúdo será inserido aqui -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Edição (para teste) -->
+  <div class="modal fade" id="testEditModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Agendamento</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="test-edit-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Nome do Cliente</label>
+              <input type="text" class="form-control" id="test-edit-name" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" id="test-edit-email" readonly>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Telefone</label>
+              <input type="tel" class="form-control" id="test-edit-phone" placeholder="(11) 99999-9999">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Data</label>
+              <input type="date" class="form-control" id="test-edit-date" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Hora</label>
+              <input type="time" class="form-control" id="test-edit-time" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Observações</label>
+              <textarea class="form-control" id="test-edit-notes" rows="3"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let testAppointmentId = null;
+    
+    // Criar dados de teste
+    document.getElementById('create-test-data').addEventListener('click', function() {
+      try {
+        // Limpar dados existentes
+        localStorage.removeItem('agenda_facil_slots');
+        localStorage.removeItem('agenda_facil_appointments');
+        localStorage.removeItem('agenda_facil_patients');
+        
+        // Criar slots
+        const slots = [];
+        const today = new Date();
+        
+        for (let i = 1; i <= 5; i++) {
+          const date = new Date(today);
+          date.setDate(date.getDate() + i);
+          
+          const slot = {
+            id: `test_slot_${i}_${Date.now()}`,
+            date: date.toISOString().split('T')[0],
+            time: `${8 + i}:00`,
+            label: `Horário ${i}`,
+            service: i % 2 === 0 ? 'exame' : 'consulta',
+            isBooked: i <= 3, // Primeiros 3 reservados
+            createdAt: new Date().toISOString()
+          };
+          
+          slots.push(slot);
+        }
+        
+        // Criar agendamentos
+        const appointments = [];
+        const clients = [
+          { name: 'João Silva', email: 'joao@teste.com', phone: '(11) 99999-1111' },
+          { name: 'Maria Santos', email: 'maria@teste.com', phone: '(21) 98888-2222' },
+          { name: 'Pedro Costa', email: 'pedro@teste.com', phone: '(31) 97777-3333' }
+        ];
+        
+        for (let i = 0; i < 3; i++) {
+          const client = clients[i];
+          const slot = slots[i];
+          
+          const appointment = {
+            id: `test_appointment_${i}_${Date.now()}`,
+            code: `TEST${i + 1}${i + 1}${i + 1}`,
+            clientName: client.name,
+            clientEmail: client.email,
+            clientPhone: client.phone,
+            service: slot.service,
+            slotId: slot.id,
+            slotLabel: slot.label,
+            date: slot.date,
+            time: slot.time,
+            notes: `Observações do agendamento ${i + 1}`,
+            status: ['pending', 'confirmed', 'cancelled'][i],
+            createdAt: new Date(Date.now() - (i * 24 * 60 * 60 * 1000)).toISOString()
+          };
+          
+          // Simular reagendamentos
+          if (i === 1) {
+            appointment.updatedAt = new Date(Date.now() - (12 * 60 * 60 * 1000)).toISOString();
+          }
+          
+          appointments.push(appointment);
+          
+          if (i === 0) testAppointmentId = appointment.id; // Para testes
+        }
+        
+        // Criar pacientes
+        const patients = clients.map((client, i) => ({
+          id: `test_patient_${i}_${Date.now()}`,
+          name: client.name,
+          email: client.email,
+          phone: client.phone,
+          birthDate: `198${5 + i}-0${i + 1}-15`,
+          gender: ['masculino', 'feminino', 'masculino'][i],
+          address: `Rua Teste ${i + 1}, ${(i + 1) * 100}`,
+          city: ['São Paulo', 'Rio de Janeiro', 'Belo Horizonte'][i],
+          zipCode: `0${i + 1}234-56${i}`,
+          medicalNotes: `Observações médicas do paciente ${i + 1}`,
+          createdAt: new Date(Date.now() - (i * 24 * 60 * 60 * 1000)).toISOString(),
+          updatedAt: new Date().toISOString()
+        }));
+        
+        // Salvar dados
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>Dados criados!</strong><br>
+            ${slots.length} slots<br>
+            ${appointments.length} agendamentos<br>
+            ${patients.length} pacientes
+          </div>
+        `;
+        
+        updateCurrentData();
+        console.log("Dados de teste criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+        console.error("Erro ao criar dados:", error);
+      }
+    });
+    
+    // Login admin
+    document.getElementById('create-admin-session').addEventListener('click', function() {
+      try {
+        sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+          email: 'admin@agendafacil.com',
+          timestamp: Date.now()
+        }));
+        
+        document.getElementById('setup-result').innerHTML = 
+          '<div class="alert alert-warning">Login admin realizado!</div>';
+        
+        console.log("Sessão admin criada");
+        
+      } catch (error) {
+        console.error("Erro ao criar sessão admin:", error);
+      }
+    });
+    
+    // Teste de histórico
+    document.getElementById('test-history-popup').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          document.getElementById('history-result').innerHTML = 
+            '<div class="alert alert-warning">Nenhum agendamento. Crie dados primeiro.</div>';
+          return;
+        }
+        
+        const firstClient = appointments[0];
+        showTestHistoryPopup(firstClient.clientEmail, firstClient.clientName);
+        
+      } catch (error) {
+        document.getElementById('history-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Teste de edição
+    document.getElementById('test-edit-modal').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          document.getElementById('edit-result').innerHTML = 
+            '<div class="alert alert-warning">Nenhum agendamento. Crie dados primeiro.</div>';
+          return;
+        }
+        
+        const appointment = appointments[0];
+        openTestEditModal(appointment);
+        
+      } catch (error) {
+        document.getElementById('edit-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    function showTestHistoryPopup(clientEmail, clientName) {
+      console.log("Abrindo histórico de teste para:", clientName);
+      
+      const history = getClientHistory(clientEmail);
+      
+      const content = document.getElementById('test-history-content');
+      content.innerHTML = `
+        <div class="row mb-4">
+          <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-primary bg-opacity-10 border-primary text-center">
+              <div class="card-body py-3">
+                <h3 class="h4 text-primary mb-0">${history.total}</h3>
+                <small class="text-muted">Total</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-success bg-opacity-10 border-success text-center">
+              <div class="card-body py-3">
+                <h3 class="h4 text-success mb-0">${history.confirmed}</h3>
+                <small class="text-muted">Confirmados</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-danger bg-opacity-10 border-danger text-center">
+              <div class="card-body py-3">
+                <h3 class="h4 text-danger mb-0">${history.cancelled}</h3>
+                <small class="text-muted">Cancelados</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6 mb-3">
+            <div class="card bg-warning bg-opacity-10 border-warning text-center">
+              <div class="card-body py-3">
+                <h3 class="h4 text-warning mb-0">${history.rescheduled}</h3>
+                <small class="text-muted">Reagendados</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <hr>
+        
+        <h6 class="fw-semibold mb-3">
+          <i class="bi bi-calendar-check me-2"></i>
+          Todos os Agendamentos (${history.appointments.length})
+        </h6>
+        
+        ${history.appointments.map(app => `
+          <div class="card mb-2 bg-light">
+            <div class="card-body py-2">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <strong>${app.service === 'consulta' ? 'Consulta' : 'Exame'}</strong>
+                  <span class="badge ${getStatusClass(app.status)} ms-2 small">
+                    ${getStatusLabel(app.status)}
+                  </span>
+                  <br>
+                  <small class="text-muted">
+                    ${formatDate(app.date)} • ${app.time}
+                  </small>
+                  ${app.notes ? `<br><small><em>"${app.notes}"</em></small>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+      
+      const modal = new bootstrap.Modal(document.getElementById('testHistoryModal'));
+      modal.show();
+      
+      document.getElementById('history-result').innerHTML = 
+        '<div class="alert alert-info">Modal de histórico aberto!</div>';
+    }
+    
+    function openTestEditModal(appointment) {
+      console.log("Abrindo modal de edição de teste");
+      
+      document.getElementById('test-edit-name').value = appointment.clientName;
+      document.getElementById('test-edit-email').value = appointment.clientEmail;
+      document.getElementById('test-edit-phone').value = appointment.clientPhone || '';
+      document.getElementById('test-edit-date').value = appointment.date;
+      document.getElementById('test-edit-time').value = appointment.time;
+      document.getElementById('test-edit-notes').value = appointment.notes || '';
+      
+      const modal = new bootstrap.Modal(document.getElementById('testEditModal'));
+      modal.show();
+      
+      document.getElementById('edit-result').innerHTML = 
+        '<div class="alert alert-info">Modal de edição aberto!</div>';
+    }
+    
+    // Configurar formulário de edição de teste
+    document.getElementById('test-edit-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          alert('Nenhum agendamento para editar');
+          return;
+        }
+        
+        const appointment = appointments[0];
+        
+        // Simular edição
+        appointment.clientPhone = document.getElementById('test-edit-phone').value;
+        appointment.date = document.getElementById('test-edit-date').value;
+        appointment.time = document.getElementById('test-edit-time').value;
+        appointment.notes = document.getElementById('test-edit-notes').value;
+        appointment.updatedAt = new Date().toISOString();
+        
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        // Fechar modal
+        const modal = bootstrap.Modal.getInstance(document.getElementById('testEditModal'));
+        modal.hide();
+        
+        document.getElementById('edit-result').innerHTML = 
+          '<div class="alert alert-success">Agendamento editado com sucesso!</div>';
+        
+        updateCurrentData();
+        console.log("Edição de teste realizada");
+        
+      } catch (error) {
+        document.getElementById('edit-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    function getClientHistory(clientEmail) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const clientAppointments = appointments.filter(app => app.clientEmail === clientEmail);
+        
+        const total = clientAppointments.length;
+        const confirmed = clientAppointments.filter(app => app.status === 'confirmed').length;
+        const cancelled = clientAppointments.filter(app => app.status === 'cancelled').length;
+        const rescheduled = clientAppointments.filter(app => 
+          app.updatedAt && app.updatedAt !== app.createdAt && app.status !== 'cancelled'
+        ).length;
+        
+        return {
+          total,
+          confirmed,
+          cancelled,
+          rescheduled,
+          appointments: clientAppointments.sort((a, b) => {
+            const dateA = new Date(a.createdAt);
+            const dateB = new Date(b.createdAt);
+            return dateB - dateA;
+          })
+        };
+      } catch (error) {
+        console.error("Erro ao calcular histórico:", error);
+        return { total: 0, confirmed: 0, cancelled: 0, rescheduled: 0, appointments: [] };
+      }
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    function getStatusClass(status) {
+      const classes = {
+        'pending': 'bg-warning text-dark',
+        'confirmed': 'bg-success',
+        'cancelled': 'bg-danger'
+      };
+      return classes[status] || 'bg-secondary';
+    }
+    
+    function getStatusLabel(status) {
+      const labels = {
+        'pending': 'Pendente',
+        'confirmed': 'Confirmado',
+        'cancelled': 'Cancelado'
+      };
+      return labels[status] || 'Pendente';
+    }
+    
+    function updateCurrentData() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        document.getElementById('current-data').innerHTML = `
+          <div class="row">
+            <div class="col-md-4">
+              <h6>Slots (${slots.length})</h6>
+              ${slots.slice(0, 3).map(slot => `
+                <div class="card mb-1">
+                  <div class="card-body py-1">
+                    <small>
+                      ${slot.label} - ${slot.date} ${slot.time}<br>
+                      ${slot.service} - ${slot.isBooked ? 'Reservado' : 'Disponível'}
+                    </small>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="col-md-4">
+              <h6>Agendamentos (${appointments.length})</h6>
+              ${appointments.slice(0, 3).map(app => `
+                <div class="card mb-1">
+                  <div class="card-body py-1">
+                    <small>
+                      <strong>${app.clientName}</strong> (${app.code})<br>
+                      ${app.date} ${app.time} - ${app.service}<br>
+                      Status: ${app.status}
+                    </small>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="col-md-4">
+              <h6>Pacientes (${patients.length})</h6>
+              ${patients.slice(0, 3).map(patient => `
+                <div class="card mb-1">
+                  <div class="card-body py-1">
+                    <small>
+                      <strong>${patient.name}</strong><br>
+                      ${patient.email}<br>
+                      ${patient.phone}
+                    </small>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        
+      } catch (error) {
+        console.error("Erro ao atualizar dados:", error);
+      }
+    }
+    
+    // Atualizar dados inicial
+    updateCurrentData();
+    
+    console.log("Página de teste de edição e histórico carregada");
+  </script>
+</body>
+</html>

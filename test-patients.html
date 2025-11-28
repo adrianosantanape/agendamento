@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Gerenciamento de Pacientes</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Gerenciamento de Pacientes</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Setup e Testes</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-test-patients" class="btn btn-primary w-100 mb-2">
+              Criar Pacientes de Teste
+            </button>
+            <button id="create-appointments" class="btn btn-success w-100 mb-2">
+              Criar Agendamentos (gera pacientes)
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <button id="clear-patients" class="btn btn-danger w-100 mb-2">
+              Limpar Pacientes
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>2. Verificações</h5>
+          </div>
+          <div class="card-body">
+            <button id="list-patients" class="btn btn-info w-100 mb-2">
+              Listar Pacientes
+            </button>
+            <button id="test-search" class="btn btn-secondary w-100 mb-2">
+              Testar Busca
+            </button>
+            <a href="admin.html" class="btn btn-outline-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <div id="verification-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Lista de Pacientes Atual</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <input type="search" class="form-control" id="search-input" placeholder="Buscar por nome, email ou telefone">
+            </div>
+            <div id="patients-display"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Criar pacientes de teste
+    document.getElementById('create-test-patients').addEventListener('click', function() {
+      try {
+        const testPatients = [
+          {
+            id: 'patient_1_' + Date.now(),
+            name: 'João Silva Santos',
+            email: 'joao.silva@email.com',
+            phone: '(11) 99999-1111',
+            birthDate: '1985-03-15',
+            gender: 'masculino',
+            address: 'Rua das Flores, 123',
+            city: 'São Paulo',
+            zipCode: '01234-567',
+            medicalNotes: 'Hipertensão controlada',
+            createdAt: new Date(Date.now() - 5*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_2_' + Date.now(),
+            name: 'Maria Santos Costa',
+            email: 'maria.santos@email.com',
+            phone: '(21) 98888-2222',
+            birthDate: '1990-07-22',
+            gender: 'feminino',
+            address: 'Av. Principal, 456',
+            city: 'Rio de Janeiro',
+            zipCode: '20000-123',
+            medicalNotes: 'Alergia a dipirona',
+            createdAt: new Date(Date.now() - 3*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          },
+          {
+            id: 'patient_3_' + Date.now(),
+            name: 'Pedro Costa Lima',
+            email: 'pedro.costa@email.com',
+            phone: '(31) 97777-3333',
+            birthDate: '1978-12-10',
+            gender: 'masculino',
+            address: 'Rua do Centro, 789',
+            city: 'Belo Horizonte',
+            zipCode: '30000-456',
+            medicalNotes: 'Diabetes tipo 2',
+            createdAt: new Date(Date.now() - 1*24*60*60*1000).toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+        ];
+        
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(testPatients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>3 pacientes de teste criados!</strong><br>
+            <small>João, Maria e Pedro</small>
+          </div>
+        `;
+        
+        displayPatients();
+        console.log("Pacientes de teste criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Criar agendamentos (que geram pacientes automaticamente)
+    document.getElementById('create-appointments').addEventListener('click', function() {
+      try {
+        // Primeiro criar alguns slots
+        const slots = [];
+        const today = new Date();
+        
+        for (let i = 1; i <= 3; i++) {
+          const date = new Date(today);
+          date.setDate(date.getDate() + i);
+          
+          const slot = {
+            id: `auto_slot_${i}_${Date.now()}`,
+            date: date.toISOString().split('T')[0],
+            time: `${8 + i}:00`,
+            label: `Consulta ${i}`,
+            service: 'consulta',
+            isBooked: true,
+            createdAt: new Date().toISOString()
+          };
+          
+          slots.push(slot);
+        }
+        
+        // Criar agendamentos
+        const appointments = [];
+        const autoClients = [
+          { name: 'Ana Oliveira', email: 'ana@auto.com', phone: '(11) 96666-4444' },
+          { name: 'Carlos Pereira', email: 'carlos@auto.com', phone: '(21) 95555-5555' },
+          { name: 'Lucia Fernandes', email: 'lucia@auto.com', phone: '(31) 94444-6666' }
+        ];
+        
+        autoClients.forEach((client, i) => {
+          const slot = slots[i];
+          
+          const appointment = {
+            id: `auto_appointment_${i}_${Date.now()}`,
+            code: `AUTO${i + 1}${i + 1}${i + 1}`,
+            clientName: client.name,
+            clientEmail: client.email,
+            clientPhone: client.phone,
+            service: slot.service,
+            slotId: slot.id,
+            slotLabel: slot.label,
+            date: slot.date,
+            time: slot.time,
+            notes: `Agendamento automático ${i + 1}`,
+            status: 'pending',
+            createdAt: new Date().toISOString()
+          };
+          
+          appointments.push(appointment);
+        });
+        
+        // Criar pacientes automaticamente (simular o processo do formulário)
+        const existingPatients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        autoClients.forEach((client, i) => {
+          const existingPatient = existingPatients.find(p => p.email === client.email);
+          
+          if (!existingPatient) {
+            const newPatient = {
+              id: `auto_patient_${i}_${Date.now()}`,
+              name: client.name,
+              email: client.email,
+              phone: client.phone,
+              birthDate: '',
+              gender: '',
+              address: '',
+              city: '',
+              zipCode: '',
+              medicalNotes: 'Criado automaticamente via agendamento',
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            };
+            
+            existingPatients.push(newPatient);
+          }
+        });
+        
+        // Salvar tudo
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(existingPatients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>Agendamentos criados!</strong><br>
+            ${appointments.length} agendamentos<br>
+            ${autoClients.length} pacientes automáticos
+          </div>
+        `;
+        
+        displayPatients();
+        console.log("Agendamentos e pacientes automáticos criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      try {
+        sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+          email: 'admin@agendafacil.com',
+          timestamp: Date.now()
+        }));
+        
+        document.getElementById('setup-result').innerHTML = 
+          '<div class="alert alert-warning">Login admin realizado! Agora abra o painel admin.</div>';
+        
+      } catch (error) {
+        console.error("Erro ao fazer login admin:", error);
+      }
+    });
+    
+    // Limpar pacientes
+    document.getElementById('clear-patients').addEventListener('click', function() {
+      localStorage.removeItem('agenda_facil_patients');
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-info">Pacientes removidos</div>';
+      displayPatients();
+    });
+    
+    // Listar pacientes
+    document.getElementById('list-patients').addEventListener('click', displayPatients);
+    
+    // Testar busca
+    document.getElementById('test-search').addEventListener('click', function() {
+      const searchInput = document.getElementById('search-input');
+      searchInput.value = 'joão';
+      displayPatients();
+      
+      document.getElementById('verification-result').innerHTML = 
+        '<div class="alert alert-info">Busca por "joão" aplicada</div>';
+    });
+    
+    // Busca em tempo real
+    document.getElementById('search-input').addEventListener('input', displayPatients);
+    
+    function displayPatients() {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const searchTerm = document.getElementById('search-input').value.toLowerCase();
+        
+        // Filtrar pacientes
+        const filteredPatients = patients.filter(patient => {
+          if (!searchTerm) return true;
+          return patient.name.toLowerCase().includes(searchTerm) ||
+                 patient.email.toLowerCase().includes(searchTerm) ||
+                 (patient.phone && patient.phone.toLowerCase().includes(searchTerm));
+        });
+        
+        const display = document.getElementById('patients-display');
+        
+        if (filteredPatients.length === 0) {
+          display.innerHTML = `
+            <div class="alert alert-info">
+              ${patients.length === 0 ? 'Nenhum paciente cadastrado' : 'Nenhum paciente encontrado na busca'}
+            </div>
+          `;
+          return;
+        }
+        
+        display.innerHTML = `
+          <div class="alert alert-primary">
+            <strong>Total:</strong> ${patients.length} pacientes | 
+            <strong>Filtrados:</strong> ${filteredPatients.length}
+          </div>
+          ${filteredPatients.map(patient => {
+            const patientAppointments = appointments.filter(app => app.clientEmail === patient.email);
+            const totalAppointments = patientAppointments.length;
+            const confirmedAppointments = patientAppointments.filter(app => app.status === 'confirmed').length;
+            const cancelledAppointments = patientAppointments.filter(app => app.status === 'cancelled').length;
+            
+            return `
+              <div class="card mb-3">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                      <h6 class="mb-1">
+                        <strong>${patient.name}</strong>
+                        ${totalAppointments > 0 ? `
+                          <span class="badge bg-info bg-opacity-10 text-info ms-2 small">
+                            ${totalAppointments} agendamento${totalAppointments > 1 ? 's' : ''}
+                          </span>
+                        ` : ''}
+                      </h6>
+                      <p class="mb-1 text-muted small">
+                        <i class="bi bi-envelope me-1"></i>${patient.email}
+                      </p>
+                      <p class="mb-1 text-muted small">
+                        <i class="bi bi-phone me-1"></i>${patient.phone}
+                      </p>
+                      ${patient.birthDate ? `
+                        <p class="mb-1 text-muted small">
+                          <i class="bi bi-calendar me-1"></i>Nascimento: ${formatDate(patient.birthDate)} 
+                          (${calculateAge(patient.birthDate)} anos)
+                        </p>
+                      ` : ''}
+                      ${patient.city ? `
+                        <p class="mb-1 text-muted small">
+                          <i class="bi bi-geo-alt me-1"></i>${patient.city}
+                        </p>
+                      ` : ''}
+                      
+                      ${totalAppointments > 0 ? `
+                        <div class="mt-2">
+                          <span class="badge bg-success bg-opacity-10 text-success me-1" title="Confirmados">
+                            ✓ ${confirmedAppointments}
+                          </span>
+                          <span class="badge bg-danger bg-opacity-10 text-danger me-1" title="Cancelados">
+                            ✗ ${cancelledAppointments}
+                          </span>
+                          <span class="badge bg-warning bg-opacity-10 text-warning" title="Pendentes">
+                            ⏳ ${totalAppointments - confirmedAppointments - cancelledAppointments}
+                          </span>
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div class="d-flex flex-column gap-1">
+                      <button class="btn btn-sm btn-outline-info" onclick="showPatientHistory('${patient.email}', '${patient.name}')">
+                        <i class="bi bi-clock-history"></i> Histórico
+                      </button>
+                      <button class="btn btn-sm btn-outline-primary" onclick="editPatient('${patient.id}')">
+                        <i class="bi bi-pencil"></i> Editar
+                      </button>
+                      <button class="btn btn-sm btn-outline-danger" onclick="deletePatient('${patient.id}')">
+                        <i class="bi bi-trash"></i> Excluir
+                      </button>
+                    </div>
+                  </div>
+                  
+                  ${patient.medicalNotes ? `
+                    <div class="mt-2 p-2 bg-light rounded">
+                      <small>
+                        <strong>Observações Médicas:</strong><br>
+                        ${patient.medicalNotes}
+                      </small>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+        
+      } catch (error) {
+        document.getElementById('patients-display').innerHTML = 
+          `<div class="alert alert-danger">Erro ao exibir pacientes: ${error.message}</div>`;
+      }
+    }
+    
+    // Funções globais para ações
+    window.showPatientHistory = function(email, name) {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patientAppointments = appointments.filter(app => app.clientEmail === email);
+        
+        const total = patientAppointments.length;
+        const confirmed = patientAppointments.filter(app => app.status === 'confirmed').length;
+        const cancelled = patientAppointments.filter(app => app.status === 'cancelled').length;
+        const pending = patientAppointments.filter(app => app.status === 'pending').length;
+        const rescheduled = patientAppointments.filter(app => 
+          app.updatedAt && app.updatedAt !== app.createdAt
+        ).length;
+        
+        alert(`Histórico de ${name}:\\n\\n` +
+              `Total: ${total}\\n` +
+              `Confirmados: ${confirmed}\\n` +
+              `Cancelados: ${cancelled}\\n` +
+              `Pendentes: ${pending}\\n` +
+              `Reagendados: ${rescheduled}`);
+              
+        console.log("Histórico exibido para:", name);
+        
+      } catch (error) {
+        alert('Erro ao carregar histórico: ' + error.message);
+      }
+    };
+    
+    window.editPatient = function(patientId) {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (!patient) {
+          alert('Paciente não encontrado');
+          return;
+        }
+        
+        const newPhone = prompt(`Editar telefone de ${patient.name}:`, patient.phone);
+        if (newPhone && newPhone !== patient.phone) {
+          patient.phone = newPhone;
+          patient.updatedAt = new Date().toISOString();
+          localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+          
+          displayPatients();
+          alert('Telefone atualizado com sucesso!');
+          console.log("Paciente editado:", patient.name);
+        }
+        
+      } catch (error) {
+        alert('Erro ao editar: ' + error.message);
+      }
+    };
+    
+    window.deletePatient = function(patientId) {
+      try {
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        const patient = patients.find(p => p.id === patientId);
+        
+        if (!patient) {
+          alert('Paciente não encontrado');
+          return;
+        }
+        
+        // Verificar agendamentos ativos
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const activeAppointments = appointments.filter(app => 
+          app.clientEmail === patient.email && app.status !== 'cancelled'
+        );
+        
+        if (activeAppointments.length > 0) {
+          alert(`Não é possível excluir ${patient.name}.\\nPossui ${activeAppointments.length} agendamento(s) ativo(s).`);
+          return;
+        }
+        
+        // Remover paciente
+        const filteredPatients = patients.filter(p => p.id !== patientId);
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(filteredPatients));
+        
+        displayPatients();
+        alert(`${patient.name} foi excluído com sucesso!`);
+        console.log("Paciente excluído:", patient.name);
+        
+      } catch (error) {
+        alert('Erro ao excluir: ' + error.message);
+      }
+    };
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR');
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    function calculateAge(birthDate) {
+      try {
+        const birth = new Date(birthDate);
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+          age--;
+        }
+        
+        return age;
+      } catch (error) {
+        return '?';
+      }
+    }
+    
+    // Exibir pacientes inicial
+    displayPatients();
+    
+    console.log("Página de teste de pacientes carregada");
+  </script>
+</body>
+</html>

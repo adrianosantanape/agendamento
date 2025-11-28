@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste Dashboard Cliente</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste Dashboard do Cliente</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <h3>1. Criar Agendamento de Teste</h3>
+        <button id="create-appointment" class="btn btn-primary mb-3">Criar Agendamento</button>
+        <div id="appointment-result" class="mb-3"></div>
+        
+        <h3>2. Verificar Dados</h3>
+        <button id="check-session" class="btn btn-info mb-2">Verificar Sessão</button>
+        <button id="check-appointments" class="btn btn-info mb-2">Ver Agendamentos</button>
+        <div id="data-result" class="mb-3"></div>
+      </div>
+      
+      <div class="col-md-6">
+        <h3>3. Testar Dashboard</h3>
+        <button id="login-test" class="btn btn-success mb-2">Fazer Login de Teste</button>
+        <a href="dashboard.html" class="btn btn-primary mb-2">Ir para Dashboard</a>
+        <button id="clear-data" class="btn btn-warning mb-2">Limpar Dados</button>
+        
+        <h3>4. Status</h3>
+        <div id="status-info"></div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <h3>Dados Atuais</h3>
+        <div id="current-data"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Criar agendamento de teste
+    document.getElementById('create-appointment').addEventListener('click', function() {
+      try {
+        // Criar slot de teste
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const testSlot = {
+          id: 'test_slot_' + Date.now(),
+          date: tomorrow.toISOString().split('T')[0],
+          time: '10:00',
+          label: 'Consulta de Teste',
+          service: 'consulta',
+          isBooked: true,
+          createdAt: new Date().toISOString()
+        };
+        
+        // Criar agendamento de teste
+        const testAppointment = {
+          id: 'test_appointment_' + Date.now(),
+          code: 'TEST123',
+          clientName: 'João da Silva Teste',
+          clientEmail: 'joao@teste.com',
+          clientPhone: '(11) 99999-8888',
+          service: 'consulta',
+          slotId: testSlot.id,
+          slotLabel: testSlot.label,
+          date: testSlot.date,
+          time: testSlot.time,
+          notes: 'Consulta de rotina - teste do sistema',
+          status: 'pending',
+          createdAt: new Date().toISOString()
+        };
+        
+        // Salvar dados
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        slots.push(testSlot);
+        appointments.push(testAppointment);
+        
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        document.getElementById('appointment-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>Agendamento criado!</strong><br>
+            Nome: ${testAppointment.clientName}<br>
+            Email: ${testAppointment.clientEmail}<br>
+            Código: ${testAppointment.code}<br>
+            Data: ${formatDate(testAppointment.date)}<br>
+            Hora: ${testAppointment.time}
+          </div>
+        `;
+        
+        updateStatus();
+        
+      } catch (error) {
+        document.getElementById('appointment-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Fazer login de teste
+    document.getElementById('login-test').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          alert('Nenhum agendamento encontrado. Crie um agendamento primeiro.');
+          return;
+        }
+        
+        // Usar o último agendamento
+        const appointment = appointments[appointments.length - 1];
+        
+        // Criar sessão
+        const sessionData = {
+          id: appointment.id,
+          timestamp: Date.now()
+        };
+        
+        sessionStorage.setItem('agenda_current_client', JSON.stringify(sessionData));
+        
+        alert(`Login realizado!\\nCódigo: ${appointment.code}\\nAgora você pode ir para o dashboard.`);
+        
+        updateStatus();
+        
+      } catch (error) {
+        alert('Erro ao fazer login: ' + error.message);
+      }
+    });
+    
+    // Verificar sessão
+    document.getElementById('check-session').addEventListener('click', function() {
+      try {
+        const session = sessionStorage.getItem('agenda_current_client');
+        
+        if (!session) {
+          document.getElementById('data-result').innerHTML = 
+            '<div class="alert alert-warning">Nenhuma sessão ativa</div>';
+          return;
+        }
+        
+        const sessionData = JSON.parse(session);
+        const age = Date.now() - sessionData.timestamp;
+        const ageMinutes = Math.floor(age / (1000 * 60));
+        
+        document.getElementById('data-result').innerHTML = `
+          <div class="alert alert-info">
+            <strong>Sessão Ativa:</strong><br>
+            ID do Agendamento: ${sessionData.id}<br>
+            Criada há: ${ageMinutes} minutos<br>
+            <pre class="mt-2 small">${JSON.stringify(sessionData, null, 2)}</pre>
+          </div>
+        `;
+        
+      } catch (error) {
+        document.getElementById('data-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Ver agendamentos
+    document.getElementById('check-appointments').addEventListener('click', function() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        
+        if (appointments.length === 0) {
+          document.getElementById('data-result').innerHTML = 
+            '<div class="alert alert-info">Nenhum agendamento encontrado</div>';
+          return;
+        }
+        
+        const appointmentsList = appointments.map((app, index) => `
+          <div class="card mb-2">
+            <div class="card-body py-2">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <strong>${app.clientName}</strong> (${app.code})<br>
+                  <small class="text-muted">
+                    ${formatDate(app.date)} • ${app.time} • ${app.service}
+                    <br>Status: ${getStatusLabel(app.status)}
+                  </small>
+                </div>
+                <button class="btn btn-sm btn-outline-primary" onclick="loginAs('${app.id}')">
+                  Login como este
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        
+        document.getElementById('data-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>${appointments.length} agendamento(s) encontrado(s):</strong>
+          </div>
+          ${appointmentsList}
+        `;
+        
+      } catch (error) {
+        document.getElementById('data-result').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Limpar dados
+    document.getElementById('clear-data').addEventListener('click', function() {
+      if (confirm('Limpar todos os dados (slots, agendamentos e sessão)?')) {
+        localStorage.removeItem('agenda_facil_slots');
+        localStorage.removeItem('agenda_facil_appointments');
+        sessionStorage.removeItem('agenda_current_client');
+        
+        document.getElementById('data-result').innerHTML = 
+          '<div class="alert alert-info">Dados limpos</div>';
+        
+        updateStatus();
+      }
+    });
+    
+    // Função global para login
+    window.loginAs = function(appointmentId) {
+      const sessionData = {
+        id: appointmentId,
+        timestamp: Date.now()
+      };
+      
+      sessionStorage.setItem('agenda_current_client', JSON.stringify(sessionData));
+      alert('Login realizado! Agora você pode ir para o dashboard.');
+      updateStatus();
+    };
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short'
+        });
+      } catch (error) {
+        return dateStr;
+      }
+    }
+    
+    function getStatusLabel(status) {
+      const statusMap = {
+        'pending': 'Agendado',
+        'confirmed': 'Confirmado',
+        'cancelled': 'Cancelado'
+      };
+      return statusMap[status] || 'Agendado';
+    }
+    
+    function updateStatus() {
+      try {
+        const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const session = sessionStorage.getItem('agenda_current_client');
+        
+        document.getElementById('status-info').innerHTML = `
+          <div class="row">
+            <div class="col-6">
+              <div class="card bg-primary bg-opacity-10">
+                <div class="card-body text-center py-2">
+                  <h5 class="text-primary mb-0">${slots.length}</h5>
+                  <small>Slots</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="card bg-success bg-opacity-10">
+                <div class="card-body text-center py-2">
+                  <h5 class="text-success mb-0">${appointments.length}</h5>
+                  <small>Agendamentos</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <span class="badge ${session ? 'bg-success' : 'bg-secondary'}">
+              ${session ? 'Sessão Ativa' : 'Sem Sessão'}
+            </span>
+          </div>
+        `;
+        
+        // Mostrar dados atuais
+        document.getElementById('current-data').innerHTML = `
+          <div class="row">
+            <div class="col-md-6">
+              <h5>Sessão Atual</h5>
+              <pre class="small bg-light p-2">${session || 'Nenhuma sessão'}</pre>
+            </div>
+            <div class="col-md-6">
+              <h5>Último Agendamento</h5>
+              <pre class="small bg-light p-2">${appointments.length > 0 ? JSON.stringify(appointments[appointments.length - 1], null, 2) : 'Nenhum agendamento'}</pre>
+            </div>
+          </div>
+        `;
+        
+      } catch (error) {
+        document.getElementById('status-info').innerHTML = 
+          `<div class="alert alert-danger">Erro: ${error.message}</div>`;
+      }
+    }
+    
+    // Atualizar status inicial
+    updateStatus();
+  </script>
+</body>
+</html>

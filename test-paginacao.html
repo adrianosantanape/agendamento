@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teste de Paginação</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body>
+  <div class="container mt-5">
+    <h1>Teste de Paginação - Admin</h1>
+    
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>1. Criar Dados para Paginação</h5>
+          </div>
+          <div class="card-body">
+            <button id="create-many-appointments" class="btn btn-primary w-100 mb-2">
+              Criar 15 Agendamentos
+            </button>
+            <button id="create-many-patients" class="btn btn-success w-100 mb-2">
+              Criar 12 Pacientes
+            </button>
+            <button id="login-admin" class="btn btn-warning w-100 mb-2">
+              Login Admin
+            </button>
+            <div id="setup-result"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h5>2. Verificar Paginação</h5>
+          </div>
+          <div class="card-body">
+            <button id="check-pagination" class="btn btn-info w-100 mb-2">
+              Verificar Paginação
+            </button>
+            <a href="admin.html" class="btn btn-outline-primary w-100 mb-2" target="_blank">
+              Abrir Painel Admin
+            </a>
+            <div id="check-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h5>Status da Paginação</h5>
+          </div>
+          <div class="card-body">
+            <div id="pagination-status"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Criar muitos agendamentos para testar paginação
+    document.getElementById('create-many-appointments').addEventListener('click', function() {
+      try {
+        // Limpar dados existentes
+        localStorage.removeItem('agenda_facil_appointments');
+        localStorage.removeItem('agenda_facil_slots');
+        
+        const slots = [];
+        const appointments = [];
+        const today = new Date();
+        
+        // Criar 15 agendamentos (8 consultas + 7 exames)
+        for (let i = 0; i < 15; i++) {
+          const date = new Date(today);
+          date.setDate(date.getDate() + Math.floor(i / 3) + 1);
+          const dateStr = date.toISOString().split('T')[0];
+          
+          const hour = 8 + (i % 8);
+          const timeStr = `${hour.toString().padStart(2, '0')}:00`;
+          
+          // Criar slot
+          const slot = {
+            id: `slot_${i}_${Date.now()}`,
+            date: dateStr,
+            time: timeStr,
+            label: `Horário ${i + 1}`,
+            service: i % 2 === 0 ? 'consulta' : 'exame',
+            isBooked: true,
+            createdAt: new Date().toISOString()
+          };
+          
+          slots.push(slot);
+          
+          // Criar agendamento
+          const appointment = {
+            id: `appointment_${i}_${Date.now()}`,
+            code: `TEST${String(i + 1).padStart(2, '0')}`,
+            clientName: `Cliente ${i + 1}`,
+            clientEmail: `cliente${i + 1}@teste.com`,
+            clientPhone: `(11) 9999${String(i + 1).padStart(1, '0')}-${String(1000 + i).padStart(4, '0')}`,
+            service: slot.service,
+            slotId: slot.id,
+            slotLabel: slot.label,
+            date: slot.date,
+            time: slot.time,
+            notes: i % 3 === 0 ? `Observações do agendamento ${i + 1}` : '',
+            status: ['pending', 'confirmed', 'cancelled'][i % 3],
+            createdAt: new Date(Date.now() - (i * 60 * 60 * 1000)).toISOString()
+          };
+          
+          appointments.push(appointment);
+        }
+        
+        localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+        localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+        
+        const consultas = appointments.filter(a => a.service === 'consulta');
+        const exames = appointments.filter(a => a.service === 'exame');
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ 15 agendamentos criados!</strong><br>
+            Consultas: ${consultas.length}<br>
+            Exames: ${exames.length}<br>
+            <small>Com 5 por página, teremos múltiplas páginas</small>
+          </div>
+        `;
+        
+        updatePaginationStatus();
+        console.log("✅ Agendamentos para paginação criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Criar muitos pacientes
+    document.getElementById('create-many-patients').addEventListener('click', function() {
+      try {
+        localStorage.removeItem('agenda_facil_patients');
+        
+        const patients = [];
+        
+        // Criar 12 pacientes
+        for (let i = 0; i < 12; i++) {
+          const patient = {
+            id: `patient_${i}_${Date.now()}`,
+            name: `Paciente ${i + 1} da Silva`,
+            email: `paciente${i + 1}@teste.com`,
+            phone: `(${String(11 + (i % 89)).padStart(2, '0')}) 9999${i}-${String(1000 + i).padStart(4, '0')}`,
+            address: `Rua ${i + 1}, ${(i + 1) * 100} - Bairro ${i + 1}`,
+            observations: i % 3 === 0 ? `Observações do paciente ${i + 1}` : '',
+            createdAt: new Date(Date.now() - (i * 24 * 60 * 60 * 1000)).toISOString(),
+            updatedAt: new Date().toISOString()
+          };
+          
+          patients.push(patient);
+        }
+        
+        localStorage.setItem('agenda_facil_patients', JSON.stringify(patients));
+        
+        document.getElementById('setup-result').innerHTML = `
+          <div class="alert alert-success">
+            <strong>✅ 12 pacientes criados!</strong><br>
+            Com 5 por página, teremos 3 páginas<br>
+            <small>Página 1: 5 pacientes<br>
+            Página 2: 5 pacientes<br>
+            Página 3: 2 pacientes</small>
+          </div>
+        `;
+        
+        updatePaginationStatus();
+        console.log("✅ Pacientes para paginação criados");
+        
+      } catch (error) {
+        document.getElementById('setup-result').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    });
+    
+    // Login admin
+    document.getElementById('login-admin').addEventListener('click', function() {
+      sessionStorage.setItem('agenda_admin_session', JSON.stringify({
+        email: 'admin@agendafacil.com',
+        timestamp: Date.now()
+      }));
+      
+      document.getElementById('setup-result').innerHTML = 
+        '<div class="alert alert-warning">✅ Login admin realizado!</div>';
+    });
+    
+    // Verificar paginação
+    document.getElementById('check-pagination').addEventListener('click', updatePaginationStatus);
+    
+    function updatePaginationStatus() {
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        const patients = JSON.parse(localStorage.getItem('agenda_facil_patients') || '[]');
+        
+        const consultas = appointments.filter(a => a.service === 'consulta');
+        const exames = appointments.filter(a => a.service === 'exame');
+        
+        const consultasPages = Math.ceil(consultas.length / 5);
+        const examesPages = Math.ceil(exames.length / 5);
+        const patientsPages = Math.ceil(patients.length / 5);
+        
+        document.getElementById('pagination-status').innerHTML = `
+          <div class="row">
+            <div class="col-md-4">
+              <div class="card bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                  <h6 class="text-primary">Consultas</h6>
+                  <div>${consultas.length} itens</div>
+                  <div class="small">${consultasPages} página${consultasPages > 1 ? 's' : ''}</div>
+                  <div class="small text-muted">5 por página</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                  <h6 class="text-success">Exames</h6>
+                  <div>${exames.length} itens</div>
+                  <div class="small">${examesPages} página${examesPages > 1 ? 's' : ''}</div>
+                  <div class="small text-muted">5 por página</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-info bg-opacity-10">
+                <div class="card-body text-center">
+                  <h6 class="text-info">Pacientes</h6>
+                  <div>${patients.length} itens</div>
+                  <div class="small">${patientsPages} página${patientsPages > 1 ? 's' : ''}</div>
+                  <div class="small text-muted">5 por página</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-3">
+            <div class="alert alert-info">
+              <strong>📄 Paginação:</strong><br>
+              • Máximo 5 itens por página<br>
+              • Navegação com setas ‹ ›<br>
+              • Contador "X de Y" páginas<br>
+              • Busca reseta para página 1<br>
+              ${consultasPages > 1 || examesPages > 1 || patientsPages > 1 ? 
+                '<strong class="text-success">✅ Paginação será exibida no admin</strong>' : 
+                '<strong class="text-warning">⚠️ Crie mais dados para ver paginação</strong>'
+              }
+            </div>
+          </div>
+        `;
+        
+      } catch (error) {
+        document.getElementById('pagination-status').innerHTML = 
+          `<div class="alert alert-danger">❌ Erro: ${error.message}</div>`;
+      }
+    }
+    
+    // Atualizar status inicial
+    updatePaginationStatus();
+    
+    console.log("📄 Página de teste de paginação carregada");
+  </script>
+</body>
+</html>

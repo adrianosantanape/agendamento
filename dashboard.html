@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Agenda - Agenda Fácil</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body data-page="dashboard">
+  <nav class="navbar navbar-expand-lg bg-white shadow-sm py-3">
+    <div class="container">
+      <a class="navbar-brand fw-semibold" href="index.html">Agenda Fácil</a>
+      <button class="btn btn-outline-danger" id="logout-btn">Sair</button>
+    </div>
+  </nav>
+  <main class="container py-5">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="card dashboard-card">
+          <div class="card-body">
+            <p class="text-muted small mb-1 text-uppercase">Detalhes do agendamento</p>
+            <h2 class="h4" id="client-name">Olá!</h2>
+            <dl class="row mt-4 mb-0" id="appointment-details">
+              <dt class="col-sm-4">Serviço</dt>
+              <dd class="col-sm-8">-</dd>
+              <dt class="col-sm-4">Data</dt>
+              <dd class="col-sm-8">-</dd>
+              <dt class="col-sm-4">Hora</dt>
+              <dd class="col-sm-8">-</dd>
+              <dt class="col-sm-4">Disponibilidade</dt>
+              <dd class="col-sm-8">-</dd>
+              <dt class="col-sm-4">Status</dt>
+              <dd class="col-sm-8">-</dd>
+              <dt class="col-sm-4">Código</dt>
+              <dd class="col-sm-8 badge-code">-</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card dashboard-card mb-4">
+          <div class="card-body">
+            <h3 class="h5 mb-3">Fazer reagendamento</h3>
+            <form id="reschedule-form">
+              <div class="mb-3">
+                <label class="form-label d-flex justify-content-between align-items-center">
+                  Novo horário disponível
+                  <span class="small text-muted" id="reschedule-slot-counter"></span>
+                </label>
+                <select class="form-select" name="slotId" id="reschedule-slot-select" required>
+                  <option value="">Carregando...</option>
+                </select>
+                <div class="alert alert-warning mt-3 d-none" id="reschedule-slot-empty">
+                  No momento não há horários livres. Tente novamente mais tarde.
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-calendar-event me-2"></i>
+                Reagendar Agora
+              </button>
+            </form>
+          </div>
+        </div>
+        <div class="card dashboard-card">
+          <div class="card-body">
+            <h3 class="h5 mb-3 text-danger">Cancelar agendamento</h3>
+            <p class="small text-muted">Caso não possa comparecer, cancele para liberar o horário.</p>
+            <button class="btn btn-danger w-100" id="cancel-btn">Cancelar horário</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="dashboard-toast" class="toast text-bg-primary" role="alert">
+      <div class="d-flex">
+        <div class="toast-body"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    console.log("Dashboard script carregado");
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log("DOM carregado - configurando dashboard");
+      
+      // Configurar dashboard do cliente
+      setupClientDashboard();
+    });
+    
+    function setupClientDashboard() {
+      console.log("Configurando dashboard do cliente...");
+      
+      // Verificar sessão
+      let sessionData;
+      try {
+        const sessionRaw = sessionStorage.getItem('agenda_current_client');
+        if (!sessionRaw) {
+          console.warn("Nenhuma sessão encontrada, redirecionando...");
+          window.location.href = 'login.html';
+          return;
+        }
+        
+        sessionData = JSON.parse(sessionRaw);
+        console.log("Sessão encontrada:", sessionData);
+        
+        // Verificar se sessão não expirou (8 horas)
+        const eightHours = 8 * 60 * 60 * 1000;
+        if (Date.now() - sessionData.timestamp > eightHours) {
+          console.warn("Sessão expirada");
+          sessionStorage.removeItem('agenda_current_client');
+          window.location.href = 'login.html';
+          return;
+        }
+        
+      } catch (error) {
+        console.error("Erro ao verificar sessão:", error);
+        sessionStorage.removeItem('agenda_current_client');
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      // Buscar agendamento
+      let appointment;
+      try {
+        const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+        appointment = appointments.find(app => app.id === sessionData.id);
+        
+        if (!appointment) {
+          console.error("Agendamento não encontrado:", sessionData.id);
+          alert('Agendamento não encontrado. Redirecionando para login.');
+          sessionStorage.removeItem('agenda_current_client');
+          window.location.href = 'login.html';
+          return;
+        }
+        
+        console.log("Agendamento encontrado:", appointment);
+        
+      } catch (error) {
+        console.error("Erro ao buscar agendamento:", error);
+        alert('Erro ao carregar dados do agendamento.');
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      // Renderizar dados do dashboard
+      renderClientDashboard(appointment);
+      
+      // Configurar funcionalidades
+      setupLogout();
+      setupCancelAppointment(appointment);
+      setupReschedule(appointment);
+      
+      console.log("Dashboard configurado com sucesso");
+    }
+    
+    function renderClientDashboard(appointment) {
+      console.log("Renderizando dashboard para:", appointment.clientName);
+      
+      // Nome do cliente
+      const nameTarget = document.getElementById('client-name');
+      if (nameTarget) {
+        const firstName = appointment.clientName.split(' ')[0];
+        nameTarget.textContent = `Olá, ${firstName}!`;
+      }
+      
+      // Detalhes do agendamento
+      const detailsTarget = document.getElementById('appointment-details');
+      if (detailsTarget) {
+        const formattedDate = formatDate(appointment.date);
+        const formattedTime = appointment.time.slice(0, 5);
+        const statusLabel = getStatusLabel(appointment.status);
+        const serviceLabel = appointment.service === 'consulta' ? 'Consulta Médica' : 'Exame Laboratorial';
+        
+        detailsTarget.innerHTML = `
+          <dt class="col-sm-4">Serviço</dt>
+          <dd class="col-sm-8">${serviceLabel}</dd>
+          <dt class="col-sm-4">Data</dt>
+          <dd class="col-sm-8">${formattedDate}</dd>
+          <dt class="col-sm-4">Hora</dt>
+          <dd class="col-sm-8">${formattedTime}</dd>
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8">
+            <span class="status-chip ${appointment.status}">${statusLabel}</span>
+          </dd>
+          <dt class="col-sm-4">Código</dt>
+          <dd class="col-sm-8">
+            <span class="badge bg-primary">${appointment.code}</span>
+          </dd>
+          ${appointment.notes ? `
+            <dt class="col-sm-4">Observações</dt>
+            <dd class="col-sm-8">${appointment.notes}</dd>
+          ` : ''}
+          ${appointment.clientPhone ? `
+            <dt class="col-sm-4">Telefone</dt>
+            <dd class="col-sm-8">${appointment.clientPhone}</dd>
+          ` : ''}
+        `;
+      }
+    }
+    
+    function formatDate(dateStr) {
+      try {
+        const [year, month, day] = dateStr.split('-');
+        const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        return date.toLocaleDateString('pt-BR', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        });
+      } catch (error) {
+        console.error("Erro ao formatar data:", error);
+        return dateStr;
+      }
+    }
+    
+    function getStatusLabel(status) {
+      const statusMap = {
+        'pending': 'Agendado',
+        'confirmed': 'Confirmado',
+        'cancelled': 'Cancelado'
+      };
+      return statusMap[status] || 'Agendado';
+    }
+    
+    function setupLogout() {
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', function() {
+          console.log("Fazendo logout...");
+          sessionStorage.removeItem('agenda_current_client');
+          window.location.href = 'login.html';
+        });
+      }
+    }
+    
+    function setupCancelAppointment(appointment) {
+      const cancelBtn = document.getElementById('cancel-btn');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+          if (confirm('Tem certeza que deseja cancelar seu agendamento?\\n\\nEsta ação não pode ser desfeita.')) {
+            try {
+              console.log("Cancelando agendamento:", appointment.id);
+              
+              // Atualizar status do agendamento
+              const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+              const appointmentIndex = appointments.findIndex(app => app.id === appointment.id);
+              
+              if (appointmentIndex >= 0) {
+                appointments[appointmentIndex].status = 'cancelled';
+                appointments[appointmentIndex].cancelledAt = new Date().toISOString();
+                appointments[appointmentIndex].cancelReason = 'Cancelado pelo cliente';
+                localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+                
+                // Liberar slot
+                if (appointment.slotId) {
+                  const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+                  const slot = slots.find(s => s.id === appointment.slotId);
+                  if (slot) {
+                    slot.isBooked = false;
+                    localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+                    console.log("Slot liberado:", slot.id);
+                  }
+                }
+                
+                // Atualizar appointment local
+                appointment.status = 'cancelled';
+                appointment.cancelledAt = new Date().toISOString();
+                
+                // Re-renderizar
+                renderClientDashboard(appointment);
+                
+                // Mostrar feedback
+                showToast('Agendamento cancelado com sucesso.');
+                
+                console.log("Agendamento cancelado com sucesso");
+              } else {
+                console.error("Agendamento não encontrado no array");
+                alert('Erro: agendamento não encontrado.');
+              }
+            } catch (error) {
+              console.error("Erro ao cancelar agendamento:", error);
+              alert('Erro ao cancelar agendamento. Tente novamente.');
+            }
+          }
+        });
+      }
+    }
+    
+    function setupReschedule(appointment) {
+      const rescheduleForm = document.getElementById('reschedule-form');
+      const rescheduleSelect = document.getElementById('reschedule-slot-select');
+      const rescheduleCounter = document.getElementById('reschedule-slot-counter');
+      const rescheduleEmpty = document.getElementById('reschedule-slot-empty');
+      
+      if (!rescheduleForm || !rescheduleSelect) return;
+      
+      // Carregar slots disponíveis para reagendamento
+      function loadRescheduleSlots() {
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          
+          // Filtrar slots disponíveis (mesmo serviço, não reservados, futuros, exceto o atual)
+          const availableSlots = slots.filter(slot => {
+            if (!slot || slot.isBooked || slot.id === appointment.slotId) return false;
+            if (slot.service && slot.service !== appointment.service) return false;
+            
+            try {
+              const [year, month, day] = slot.date.split('-');
+              const slotDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+              return slotDate >= today;
+            } catch (error) {
+              return false;
+            }
+          });
+          
+          // Ordenar por data e hora
+          availableSlots.sort((a, b) => {
+            const dateA = new Date(`${a.date}T${a.time}`);
+            const dateB = new Date(`${b.date}T${b.time}`);
+            return dateA - dateB;
+          });
+          
+          if (availableSlots.length === 0) {
+            rescheduleSelect.innerHTML = '<option value="">Nenhum horário disponível</option>';
+            rescheduleSelect.disabled = true;
+            if (rescheduleEmpty) rescheduleEmpty.classList.remove('d-none');
+            if (rescheduleCounter) rescheduleCounter.textContent = 'Sem horários';
+          } else {
+            rescheduleSelect.disabled = false;
+            rescheduleSelect.innerHTML = [
+              '<option value="">Selecione um novo horário</option>',
+              ...availableSlots.map(slot => {
+                const dateFormatted = formatDate(slot.date);
+                const label = slot.label ? `${slot.label} · ` : '';
+                return `<option value="${slot.id}">${label}${dateFormatted} • ${slot.time}</option>`;
+              })
+            ].join('');
+            
+            if (rescheduleEmpty) rescheduleEmpty.classList.add('d-none');
+            if (rescheduleCounter) rescheduleCounter.textContent = `${availableSlots.length} disponíveis`;
+          }
+          
+        } catch (error) {
+          console.error("Erro ao carregar slots para reagendamento:", error);
+          rescheduleSelect.innerHTML = '<option value="">Erro ao carregar</option>';
+          rescheduleSelect.disabled = true;
+        }
+      }
+      
+      // Carregar slots inicial
+      loadRescheduleSlots();
+      
+      // Configurar envio do formulário de reagendamento
+      rescheduleForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("Formulário de reagendamento submetido");
+        
+        const newSlotId = rescheduleSelect.value;
+        if (!newSlotId) {
+          alert('Por favor, selecione um novo horário.');
+          return;
+        }
+        
+        console.log("Reagendando para slot:", newSlotId);
+        
+        try {
+          const slots = JSON.parse(localStorage.getItem('agenda_facil_slots') || '[]');
+          const newSlot = slots.find(s => s.id === newSlotId);
+          const oldSlot = slots.find(s => s.id === appointment.slotId);
+          
+          console.log("Slot novo:", newSlot);
+          console.log("Slot antigo:", oldSlot);
+          
+          if (!newSlot) {
+            alert('Horário selecionado não encontrado.');
+            loadRescheduleSlots();
+            return;
+          }
+          
+          if (newSlot.isBooked) {
+            alert('Horário não está mais disponível. Selecionando outros horários...');
+            loadRescheduleSlots();
+            return;
+          }
+          
+          // Reagendamento direto (sem popup de confirmação)
+          console.log(`Reagendando de ${appointment.date} ${appointment.time} para ${newSlot.date} ${newSlot.time}`);
+          
+          // Atualizar slots
+          newSlot.isBooked = true;
+          if (oldSlot) {
+            oldSlot.isBooked = false;
+            console.log("Slot antigo liberado");
+          }
+          localStorage.setItem('agenda_facil_slots', JSON.stringify(slots));
+          
+          // Atualizar agendamento
+          const appointments = JSON.parse(localStorage.getItem('agenda_facil_appointments') || '[]');
+          const appointmentIndex = appointments.findIndex(app => app.id === appointment.id);
+          
+          if (appointmentIndex >= 0) {
+            const oldDate = appointments[appointmentIndex].date;
+            const oldTime = appointments[appointmentIndex].time;
+            
+            // Salvar dados originais para contabilização (apenas na primeira vez)
+            if (!appointments[appointmentIndex].originalDate) {
+              appointments[appointmentIndex].originalDate = oldDate;
+              appointments[appointmentIndex].originalTime = oldTime;
+            }
+            
+            // Incrementar contador de reagendamentos
+            if (!appointments[appointmentIndex].rescheduleCount) {
+              appointments[appointmentIndex].rescheduleCount = 0;
+            }
+            appointments[appointmentIndex].rescheduleCount++;
+            
+            appointments[appointmentIndex].slotId = newSlot.id;
+            appointments[appointmentIndex].date = newSlot.date;
+            appointments[appointmentIndex].time = newSlot.time;
+            appointments[appointmentIndex].slotLabel = newSlot.label || '';
+            appointments[appointmentIndex].rescheduleReason = 'Reagendado pelo cliente';
+            appointments[appointmentIndex].rescheduledAt = new Date().toISOString();
+            appointments[appointmentIndex].updatedAt = new Date().toISOString();
+            // Manter status atual (não resetar para pending)
+            
+            localStorage.setItem('agenda_facil_appointments', JSON.stringify(appointments));
+            
+            // Atualizar appointment local
+            if (!appointment.originalDate) {
+              appointment.originalDate = oldDate;
+              appointment.originalTime = oldTime;
+            }
+            
+            // Incrementar contador local também
+            if (!appointment.rescheduleCount) {
+              appointment.rescheduleCount = 0;
+            }
+            appointment.rescheduleCount++;
+            
+            appointment.slotId = newSlot.id;
+            appointment.date = newSlot.date;
+            appointment.time = newSlot.time;
+            appointment.slotLabel = newSlot.label || '';
+            appointment.rescheduleReason = 'Reagendado pelo cliente';
+            appointment.rescheduledAt = new Date().toISOString();
+            appointment.updatedAt = new Date().toISOString();
+            // Manter status atual (não resetar para pending)
+            
+            console.log("Agendamento atualizado:", appointment);
+            
+            // Re-renderizar tudo
+            renderClientDashboard(appointment);
+            loadRescheduleSlots();
+            rescheduleForm.reset();
+            
+            showToast(`✅ Reagendado com sucesso!\\n📅 Novo horário: ${formatDate(newSlot.date)} às ${newSlot.time}\\n⏰ Seu agendamento foi atualizado.`);
+            
+            console.log("Reagendamento concluído com sucesso");
+          } else {
+            console.error("Agendamento não encontrado no array para atualização");
+            alert('Erro: não foi possível atualizar o agendamento.');
+          }
+          
+        } catch (error) {
+          console.error("Erro ao reagendar:", error);
+          alert('Erro ao reagendar: ' + error.message);
+        }
+      });
+    }
+    
+    function showToast(message) {
+      // Criar toast simples
+      const toast = document.createElement('div');
+      toast.className = 'alert alert-success position-fixed';
+      toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+      toast.innerHTML = `
+        <div class="d-flex align-items-center">
+          <i class="bi bi-check-circle me-2"></i>
+          ${message}
+        </div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      // Remover após 3 segundos
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script>
+  
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
+
